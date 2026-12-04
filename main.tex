@@ -1,0 +1,687 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\Ft}{\mathbb{F}_2}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\MN}{\mathcal{M}_N}
+\newcommand{\IN}{\mathcal{I}_N}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Berl}{\operatorname{Berl}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Norm}{\operatorname{Norm}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\add}{\mathrm{add}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Conj}{\mathcal{C}}
+
+\title[{All-Order Gowers Uniformity of M\"obius over $\F_{2^a}[T]$}]{All-Order Gowers Uniformity, Nonclassical Polynomial-Phase Disjointness, and \texorpdfstring{$k$}{k}-Point Chowla for the M\"obius Function over \texorpdfstring{$\F_{2^a}[T]$}{F\string_{2\string^a}[T]}}
+
+\author{l-tinuviel}
+\address{Workflow Orchestrator / Independent Contributor (AI-assisted mathematical draft; see Disclosure in Section~6)}
+\email{3161661537@qq.com}
+
+\subjclass[2020]{Primary 11T55, 11N37; Secondary 11B30, 11L07, 11T06}
+\keywords{M\"obius function over finite fields, characteristic $2$, Gowers uniformity norms, nonclassical polynomial phases, Chowla conjecture, Berlekamp discriminant, Artin--Schreier Weil bound}
+
+\begin{document}
+
+\begin{abstract}
+We prove unconditional all-order Gowers $U^k$ uniformity, all-degree nonclassical polynomial-phase disjointness, and common-kernel $k$-point Chowla correlations for the polynomial M\"obius function $\mu$ over \emph{every} characteristic-$2$ finite field $\Fq[T]$ ($q = 2^a$), including the minimal field $\Ft[T]$ ($q = 2$). Existing higher-order ($k \ge 3$) Gowers-norm and degree-$s$ ($s \ge 2$) polynomial-phase disjointness results for $\mu$ over $\Fq[T]$ in the literature assume $p > 2$ or $p > s$; our framework eliminates all characteristic restrictions using only the classical one-variable Artin--Schreier Weil bound.
+
+First, via an elementary subgroup-domination inequality for Gowers norms specialized to the additive subgroup of squares $H_b = \{R^2 : \deg R < b\} \le \Fq[T]_{<N}$, we prove that for every $q = 2^a$ and every integer $k \ge 2$,
+\[
+  \|\mu\|_{U^k(\MN(\Fq))} \ll_{q,k} \left(\frac{\log(2N)}{N}\right)^{1/2^k} \longrightarrow 0,
+\]
+and deduce that for every growing sequence $h(N) \to \infty$, almost all short intervals of size $q^{h(N)}$ have $o(1)$ M\"obius $U^k$-norm, and all finite Cauchy--Schwarz complexity linear systems have vanishing M\"obius correlation.
+
+Second, using an intrinsic characteristic-$2$ Berlekamp residue formula together with full-dimension subgroup differencing on good derivative fibers, we establish the sharper uniform nonclassical polynomial-phase bound
+\[
+  \sup_{\deg_\add \phi \le s} \left|\E_{F \in \MN(\Fq)} \mu(F)\,e\bigl(\phi(F)\bigr)\right|
+  \ll_{q,s} \frac{\log(2N)}{N}
+\]
+for every $s \ge 1$ (covering Rudin--Shapiro phases, arbitrary-stride quadratic phases, and genuinely nonclassical phases such as $i^{\sum b_i}$).
+
+Third, we prove the underlying common-kernel $k$-point Chowla bound ($k \ge 1$) in arbitrary progressions modulo $M$ ($\deg M = d_M$) for distinct shifts $h_i = h_0 + S R_i^2$ ($\deg S = s$, $d_M + s = o(N)$), deduce positive-density equidistribution of all $2^k$ M\"obius sign patterns even over $\Ft[T]$, and via a normalized Gram operator bound establish averaged mixed-kernel $k$-point Chowla, all $8$ sign patterns for all but a vanishing proportion of shifts in growing mixed-triple families $(0, 1, T + R^2)$ over $\Ft[T]$, and unbalanced Type~II cancellation. The core algebraic, combinatorial, and structural theorems are additionally machine-verified with zero \texttt{sorry} in an accompanying standalone Lean~4 library.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+%======================================================================
+\section{Introduction and Main Results}
+%======================================================================
+
+\subsection{Setting, background, and the characteristic-\texorpdfstring{$2$}{2} barrier}
+Let $q = 2^a$ ($a \ge 1$) be any power of $2$, including the minimal field $q = 2$. Let $\MN = \MN(\Fq)$ denote the set of monic polynomials of degree $N$ over $\Fq$, let $G_N := \Fq[T]_{<N}$ be the additive group of polynomials of degree $< N$, and identify $F \in \MN$ with $T^N + x$ ($x \in G_N$). We write $\mu$ for the polynomial M\"obius function ($\mu(F) = (-1)^r$ if $F$ is a product of $r$ distinct monic irreducibles and $\mu(F) = 0$ otherwise), $\Lambda$ for the polynomial von Mangoldt function, $e(t) := \exp(2\pi i t)$ for $t \in \R/\Z$, and $\E_{x \in S} := |S|^{-1}\sum_{x \in S}$.
+
+For a finite abelian group $G$, an integer $k \ge 1$, and a function $f : G \to \C$, the \emph{Gowers $U^k$ uniformity norm} (a seminorm for $k = 1$, and a norm for $k \ge 2$) is defined by
+\[
+  \|f\|_{U^k(G)}^{2^k}
+  := \E_{x, h_1, \dots, h_k \in G}
+     \prod_{\omega \in \{0,1\}^k} \Conj^{|\omega|} f\bigl(x + \omega \cdot h\bigr),
+\]
+where $\omega \cdot h := \sum_{i=1}^k \omega_i h_i$, $|\omega| := \sum_{i=1}^k \omega_i$, and $\Conj$ denotes complex conjugation. We write $\|\mu\|_{U^k(\MN)} := \|f_N\|_{U^k(G_N)}$ where $f_N(x) := \mu(T^N + x)$. A phase map $\phi : G_N \to \R/\Z$ has \emph{additive degree} $\deg_\add \phi \le s$ (a \emph{nonclassical polynomial of degree $\le s$}, cf.~\cite{TZ12}) if every $(s+1)$-fold discrete difference $\Delta_{h_1}\cdots\Delta_{h_{s+1}}\phi$ vanishes identically on $G_N$, where $(\Delta_h\phi)(x) := \phi(x+h) - \phi(x)$. Since $G_N \cong \Ft^{aN}$ has exponent $2$, up to adding an arbitrary constant $\phi(0) \in \R/\Z$, the normalized phase $\phi - \phi(0)$ of any nonclassical polynomial of degree $\le s$ takes values in $\frac{1}{2^s}\Z/\Z$ (for instance, the quarter-valued additive phase $\phi(F) = \frac{1}{4}\sum_{i=0}^{N-1} b_i \bmod 1$, corresponding to the fourth-root-of-unity phase $e(\phi(F)) = i^{\sum b_i}$, has $\deg_\add \phi = 2$ over $\Ft$).
+
+Over function fields $\Fq[T]$, polynomial-phase disjointness and Gowers uniformity for $\mu$ have been studied by Bienvenu--L\^e~\cite{BL18} (whose linear/$U^2$ uniformity estimate holds in all characteristics, while their quadratic/$U^3$ uniformity result requires odd characteristic $p > 2$), Meilin~\cite{Mei24} (Gowers uniformity over $\Fq[t]$ under characteristic restrictions), and Mili\'cevi\'c--Ran\dj elovi\'c~\cite{MR25} (strong orthogonality to degree-$k$ polynomial phases over prime fields $\Fp[t]$ for $p > k$), while large-fixed-$q$ Chowla theorems in odd characteristic were established by Sawin--Shusterman~\cite{SS22}. In characteristic $2$, Carmon~\cite{Car15} proved Chowla's conjecture in the large-$q$ limit $q = 2^a \to \infty$ at fixed degree $N \ge 3$ (the restriction $N \ge 3$ is necessary: for $N = 2$ and $q = 4^j$, the four constant shifts $0, 1, \alpha, 1+\alpha$ satisfy $\prod_{c \in \{0,1,\alpha,1+\alpha\}} \mu(T^2 + bT + c) = +1$ for all $b \ne 0$, giving correlation $1 - 1/q$). All of these fixed-$q$ higher-order Gowers ($k \ge 3$) and nonlinear polynomial-phase ($s \ge 2$) results impose $p > 2$ or $p > s$, leaving the minimal field $\Ft[T]$ ($q = 2$) open even for $U^3$ and quadratic phases.
+
+The purpose of this paper is to resolve the characteristic-$2$ regime unconditionally for \emph{every} fixed $q = 2^a$ (including $q = 2$) and \emph{every} order $k \ge 2$ and degree $s \ge 1$, relying only on the classical one-variable Artin--Schreier Weil bound.
+
+\subsection{Statement of main results}
+
+\begin{theorem}[{All-order Gowers $U^k$ uniformity over $\F_{2^a}[T]$}]\label{thm:gowers}
+Let $q = 2^a$ be any power of $2$ (including $q = 2$) and let $k \ge 2$ be any fixed integer. Then for all $N \ge 2$,
+\begin{equation}\label{eq:gowers-global}
+  \|\mu\|_{U^k(\MN(\Fq))}
+  \ll_{q,k} \left(\frac{\log(2N)}{N}\right)^{1/2^k}.
+\end{equation}
+Moreover, partitioning $\MN(\Fq)$ into short intervals $I = F_0 + G_h$ of size $q^h$ ($1 \le h \le N$), for any integer $b \ge 1$ satisfying $2(b-1) < h$ and $b \le \lceil 2\log_q N \rceil$,
+\begin{equation}\label{eq:gowers-short}
+  \E_I \bigl\|\mu|_I\bigr\|_{U^k(I)}^{2^k}
+  \ll_{q,k} \frac{\log(2N)}{N} + (2^k - 1) q^{-b}.
+\end{equation}
+In particular, for every sequence $h(N) \to \infty$ (arbitrarily slowly), almost every short interval of size $q^{h(N)}$ has $o(1)$ M\"obius $U^k$-norm.
+\end{theorem}
+
+By the generalized von Neumann theorem over finite abelian groups, Theorem~\ref{thm:gowers} immediately yields vanishing of M\"obius correlations along every finite-complexity linear configuration over $\F_{2^a}[T]$:
+
+\begin{corollary}[Finite-complexity linear systems]\label{cor:linear-systems}
+Let $q = 2^a$ and let $\Psi = (\psi_1, \dots, \psi_t) : G_N^d \to G_N^t$ be any system of scalar linear forms of finite Cauchy--Schwarz complexity $c \ge 1$ over $\Fq$. Then
+\[
+  \E_{\mathbf{x} \in G_N^d} \prod_{j=1}^t \mu\bigl(T^N + \psi_j(\mathbf{x})\bigr)
+  = O_{q,\Psi}\!\left(\left(\frac{\log(2N)}{N}\right)^{1/2^{c+1}}\right) \longrightarrow 0.
+\]
+\end{corollary}
+
+In particular, by the Gowers--Cauchy--Schwarz inequality $\bigl|\E f\,e(\phi)\bigr| \le \|f\|_{U^{s+1}}$ (valid for every nonclassical polynomial phase $\phi$ of additive degree $\le s$, since $\Delta_{h_1}\cdots\Delta_{h_{s+1}}\phi \equiv 0$), Theorem~\ref{thm:gowers} directly implies disjointness from all nonclassical polynomial phases of fixed degree $s$ with rate $O_{q,s}\bigl((\log(2N)/N)^{1/2^{s+1}}\bigr)$. By performing subgroup differencing directly inside the good derivative fibers, we obtain a much sharper explicit logarithmic rate with exponent $1$ independent of $s$:
+
+\begin{theorem}[All-degree nonclassical polynomial-phase disjointness]\label{thm:nonclassical}
+Let $q = 2^a$ be any power of $2$ (including $q = 2$) and let $s \ge 1$ be any fixed integer. Then
+\begin{equation}\label{eq:nonclassical}
+  \sup_{\deg_\add \phi \le s}
+  \left|\E_{F \in \MN(\Fq)} \mu(F)\,e\bigl(\phi(F - T^N)\bigr)\right|
+  \ll_{q,s} \frac{\log(2N)}{N},
+\end{equation}
+where the supremum runs over all nonclassical polynomial phases $\phi : G_N \to \R/\Z$ of additive degree $\le s$.
+\end{theorem}
+
+Theorem~\ref{thm:nonclassical} covers in particular the characteristic-$2$ Rudin--Shapiro phase $(-1)^{\sum b_i b_{i+1}}$ ($s = 2$), arbitrary-stride quadratic phases $(-1)^{\sum b_i b_{i+r}}$, and genuinely nonclassical phases such as $e(\phi(F - T^N)) = i^{\sum_{i<N} b_i}$ (whose additive phase $\phi(F - T^N) = \frac{1}{4}\sum_{i<N} b_i \bmod 1$ has $\deg_\add \phi = 2$ and takes values in $\frac{1}{4}\Z/\Z$, so $e(\phi)$ takes fourth-root-of-unity values).
+
+The arithmetic engine behind Theorem~\ref{thm:gowers} is the following uniform common-kernel $k$-point Chowla bound in arbitrary progressions:
+
+\begin{theorem}[Common-kernel $k$-point Chowla in progressions and all $2^k$ sign patterns]\label{thm:chowla-k}
+Let $q = 2^a$ ($a \ge 1$) and $k \ge 1$ be fixed. Let $S \in \Fq[T]$ be monic squarefree of degree $s \ge 0$, let $h_1,\dots,h_k \in \Fq[T]_{<N}$ be distinct shifts of common squarefree kernel $S$, i.e., $h_i = h_0 + S R_i^2$ for some $h_0, R_i \in \Fq[T]$, and let $M \in \Fq[T]$ be any monic modulus of degree $d_M \le N$ and $r \in \Fq[T]$ any residue (no coprimality or squarefreeness assumption on $M, r$). Then
+\begin{equation}\label{eq:chowla-k}
+  \left|\sum_{\substack{F \in \MN(\Fq) \\ F \equiv r \pmod M}} \prod_{i=1}^k \mu(F + h_i)\right|
+  \ll_{q,k} q^{N - d_M} \min\!\left(1,\, \frac{d_M + s + \log(2N)}{N}\right).
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:chowla-k} holds throughout the entire natural range $\deg h_i < N$ (not restricted to $\deg h_i < N/2$) and covers:
+\begin{itemize}[leftmargin=2em]
+  \item every one-point progression ($k = 1$, $S = 1$, $s = 0$), giving $\ll_q q^{N - d_M}\min(1, (d_M + \log(2N))/N)$;
+  \item every fixed $2$-point shift $h \ne 0$ ($s = O_h(1)$, giving $O_{q,h}(q^N \log(2N)/N)$ along all degrees $N$);
+  \item every pure odd shift $h = T H_1(T^2) \ne 0$ (where $S = T$, $s = 1$, uniformly for all $\deg h < N$);
+  \item moving shifts with $s = o(N)$ in arbitrary progressions modulo $M$ with $d_M + s = o(N)$.
+\end{itemize}
+
+\begin{corollary}[Positive-density equidistribution of all $2^k$ sign patterns]\label{cor:sign-patterns}
+Under the hypotheses of Theorem~\ref{thm:chowla-k} with $M = 1$ and $s = o(N)$, for every sign pattern $\boldsymbol{\epsilon} = (\epsilon_1,\dots,\epsilon_k) \in \{-1, 1\}^k$,
+\begin{equation}\label{eq:sign-patterns}
+  q^{-N}\#\bigl\{F \in \MN(\Fq) : \mu(F + h_i) = \epsilon_i \text{ for all } 1 \le i \le k\bigr\}
+  = 2^{-k}\prod_{\pi} \left(1 - \frac{\#\{h_i \bmod \pi^2\}}{|\pi|^2}\right) + o_{q,k}(1),
+\end{equation}
+where $\pi$ runs over all monic irreducibles in $\Fq[T]$ and $|\pi| := q^{\deg\pi}$. Moreover, for every $q = 2^a$ (including $q = 2$), every local factor satisfies $\#\{h_i \bmod \pi^2\} \le \min(k, |\pi|) < |\pi|^2$, so the Euler product in~\eqref{eq:sign-patterns} is strictly positive and bounded away from $0$ uniformly in $(h_i)$ for fixed $q, k$.
+\end{corollary}
+
+Finally, combining Theorem~\ref{thm:chowla-k} with a normalized Gram operator inequality and a common-multiplier reduction yields mixed-kernel averaged $k$-point Chowla, all $8$ sign patterns for all but a vanishing proportion of shifts in growing mixed-triple families over $\Ft[T]$, and unbalanced Type~II cancellation:
+
+\begin{theorem}[{Mixed-kernel averaged Chowla, all $8$ sign patterns, and unbalanced Type~II}]\label{thm:mixed}
+Let $q = 2^a$ be any power of $2$ (including $q = 2$).
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Mixed-kernel averaged $k$-point Chowla.)} Write $\langle f, g \rangle := \E_{F \in \MN} f(F)\overline{g(F)}$ and $u_h(F) := \mu(F + h)$. Let $w : \MN \to \C$ be \emph{any} $1$-bounded weight (for instance, an arbitrary fixed prefix $w(F) = \prod_{i=1}^{k-1} \mu(F + a_i)$ with completely unrelated kernels $a_i$), and let $\mathcal{H} \subset \Fq[T]_{<N}$ be a finite set of shifts of size $J = |\mathcal{H}| \to \infty$ such that either $\mathcal{H} \subset h_0 + S\{R^2\}$ with $\deg S = o(N)$, or $\mathcal{H}$ lies in a short shift box $h_0 + G_{d_N}$ with $d_N = o(N)$. Then
+  \[
+    \frac{1}{J}\sum_{h \in \mathcal{H}} \bigl|\langle w, u_h \rangle\bigr|^2 \longrightarrow 0.
+  \]
+  \item \textup{(All $8$ sign patterns for growing mixed-triple families over $\Ft[T]$.)} Let $q = 2$ and let $\mathcal{H} = \mathcal{H}_N \subset T + \{R^2 : \deg R < b_N\}$ be a family of shifts with $|\mathcal{H}_N| \to \infty$ and $2(b_N - 1) < N$ (so $\deg h < N$ for every $h \in \mathcal{H}_N$). Then for every $\boldsymbol{\epsilon} \in \{-1, 1\}^3$,
+  \begin{align*}
+    \frac{1}{|\mathcal{H}_N|}\sum_{h \in \mathcal{H}_N}
+    \biggl|2^{-N}\#\bigl\{F \in \MN(\Ft) &: \bigl(\mu(F), \mu(F+1), \mu(F+h)\bigr) = \boldsymbol{\epsilon}\bigr\} \\
+    &- \frac{1}{8}\prod_\pi \left(1 - \frac{\#\{0, 1, h \bmod \pi^2\}}{|\pi|^2}\right)\biggr| \longrightarrow 0,
+  \end{align*}
+  and the Euler product is uniformly bounded below by a positive absolute constant. In particular, all $8$ sign patterns occur with positive density for all but a vanishing proportion of shifts $h \in \mathcal{H}_N$.
+  \item \textup{(Unbalanced Type~II cancellation.)} Let $u + v = N$ with $v \to \infty$ and $v = o(N)$, and let $h \in \Fq[T]_{<N}$ be nonzero with squarefree-kernel degree $s(h) = o(N)$. Then uniformly over all $1$-bounded sequences $(\alpha_X)_{X \in \mathcal{M}_u}$, $(\beta_Y)_{Y \in \mathcal{M}_v}$,
+  \[
+    \left|\sum_{X \in \mathcal{M}_u} \sum_{Y \in \mathcal{M}_v} \alpha_X \beta_Y\,\mu(XY + h)\right| = o_q(q^N).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Outline of the paper}
+Section~\ref{sec:berlekamp} develops the intrinsic characteristic-$2$ Berlekamp residue formula in both degree parities and its simple-root reciprocal-pole collapse. Section~\ref{sec:chowla} proves Theorem~\ref{thm:chowla-k} and Corollary~\ref{cor:sign-patterns}. Section~\ref{sec:gowers} proves Theorems~\ref{thm:gowers} and~\ref{thm:nonclassical} and Corollary~\ref{cor:linear-systems}. Section~\ref{sec:mixed} proves Theorem~\ref{thm:mixed}. Section~\ref{sec:obstructions} records sharp obstructions, summarizes our zero-\texttt{sorry} Lean~4 formalization and Python verification suite, and states our transparent AI-assistance disclosure.
+
+%======================================================================
+\section{Intrinsic Characteristic-2 Berlekamp Residue Formula}\label{sec:berlekamp}
+%======================================================================
+
+Throughout the paper, $q = 2^a$, $x := T^2$, and $\psi(z) := (-1)^{\Tr_{q/2}(z)}$ is the canonical additive character on $\Fq$. Recall that for any squarefree monic polynomial $G \in \Fq[T]$ of degree $n$, Berlekamp's criterion~\cite[Section~2]{Car15} expresses the M\"obius sign via the Berlekamp discriminant $\Berl(G) \in \Fq / \wp(\Fq)$ (where $\wp(z) := z^2 + z$ is the Artin--Schreier operator):
+\begin{equation}\label{eq:berl-mobius}
+  \mu(G) = (-1)^n \psi\bigl(\Berl(G)\bigr) \qquad (G \text{ squarefree}).
+\end{equation}
+Explicitly, lifting $G$ to a monic polynomial $\widetilde{G}(T) = \prod_{i=1}^n (T - \tilde{r}_i)$ over the Witt vectors $W(\Fq)$ (with roots $\tilde{r}_1,\dots,\tilde{r}_n$ in an unramified extension of $\operatorname{Frac} W(\Fq)$), define the lifted positive discriminant
+\[
+  \disc_+(\widetilde{G}) := \prod_{1 \le i < j \le n} (\tilde{r}_i + \tilde{r}_j)^2 \in W(\Fq)^\times
+\]
+(a $2$-adic unit because $G$ is squarefree, so $\tilde{r}_i + \tilde{r}_j \equiv r_i - r_j \ne 0 \pmod 2$). Since $\disc(\widetilde{G}) = \prod_{i<j}\bigl((\tilde{r}_i + \tilde{r}_j)^2 - 4\tilde{r}_i\tilde{r}_j\bigr)$, we have
+\[
+  \Berl(G) \equiv \frac{\disc(\widetilde{G})/\disc_+(\widetilde{G}) - 1}{4} \pmod{2}.
+\]
+Equivalently, intrinsically in characteristic $2$, if $X$ denotes multiplication by $T$ on $\Fq[T]/(G)$ and $D_X(u \wedge w) := Xu \wedge w + u \wedge Xw$ on $\bigwedge^2(\Fq[T]/(G))$, then
+\[
+  \Berl(G) = \Tr\!\left(\bigl(\textstyle\bigwedge^2 X\bigr) D_X^{-2}\right)
+  = \sum_{1 \le i < j \le n} \frac{r_i r_j}{(r_i + r_j)^2},
+\]
+where $r_1,\dots,r_n$ are the distinct roots of $G$ in $\overline{\Fq}$.
+
+Split any polynomial $G \in \Fq[T]$ uniquely into its even-power and odd-power parts:
+\begin{equation}\label{eq:even-odd}
+  G(T) = E(T^2) + T V(T^2) = E(x) + T V(x).
+\end{equation}
+Note that in characteristic $2$, $G'(T) = V(T^2) = V(x)$, so $G$ is squarefree if and only if $\gcd(E, V) = 1$ (since $E(T^2)$ and $V(T^2)$ share a root iff $E(x)$ and $V(x)$ share a root). For any non-constant squarefree monic $G$ (which necessarily has $V \ne 0$ and $E \ne 0$ whenever $n \ge 2$, while if $n = 1$ then $G = T + c$ has $V = 1$, $A = E' = 0$, $v = V' = 0$, and $\Xi_{E,V} = 0$), put $A := E'(x)$ and $v := V'(x)$, and define the intrinsic rational differential on $\mathbb{P}^1_x$ (regular away from $E = 0$, $V = 0$, and $\infty$; for $G = 1$, $n = 0$ has $\Berl(1) = 0$ directly):
+\begin{equation}\label{eq:xi-def}
+  \Xi_{E,V}
+  := \left(\frac{x A^3 + x^2 A v^2}{V^2 E}
+         + \frac{x^2 A^2 v + x^3 v^3}{V E^2}
+         + \frac{x A v}{V E}\right) dx.
+\end{equation}
+
+\begin{proposition}[Intrinsic Berlekamp residue formula in both degree parities]\label{prop:berlekamp}
+Let $q = 2^a$, and let $G(T) = E(T^2) + T V(T^2) \in \Fq[T]$ be monic and squarefree of degree $n \ge 1$ (so $V \ne 0$ and $\gcd(E, V) = 1$).
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Even degree $n = 2L$, $L \ge 1$.)} Here $E$ is monic of degree $L$ and $0 \le \deg V < L$. There is a constant $b_{L,V} \in \Fq$ depending only on $L$ and $\deg V$ (independent of $E$) such that
+  \begin{equation}\label{eq:berl-even}
+    \Berl(G) \equiv b_{L,V} + \Psi_V(E) + \sum_{\beta : V(\beta) = 0} \Res_\beta \Xi_{E,V} \pmod{\wp(\Fq)},
+  \end{equation}
+  where $\Psi_V(E) := [x^{-1}]\,\frac{x E'(x)^3}{V(x)^2 E(x)}$ is the Laurent coefficient at $\infty$ and the sum runs over distinct geometric roots $\beta \in \overline{\Fq}$ of $V$.
+  \item \textup{(Odd degree $n = 2L + 1$, $L \ge 0$.)} Here $V$ is monic of degree $L$ and $\deg E \le L$. The infinity contribution is strictly constant on the entire fiber:
+  \begin{equation}\label{eq:berl-odd}
+    \Berl(G) \equiv \left(\left\lfloor \frac{L+1}{2} \right\rfloor \bmod 2\right)
+             + \sum_{\beta : V(\beta) = 0} \Res_\beta \Xi_{E,V} \pmod{\wp(\Fq)}.
+  \end{equation}
+  \item \textup{(Local jet dependence and simple-root collapse.)} At any prime-power factor $\pi^e \parallel V$, the summed residue $\sum_{\pi(\beta)=0} \Res_\beta \Xi_{E,V}$ depends only on $E \bmod \pi^{2e}$. At any simple root $\beta$ of $V$ (so $V(\beta) = 0$, $V'(\beta) \ne 0$), its Artin--Schreier class in $\Fq(\beta)/\wp(\Fq(\beta))$ is represented by
+  \begin{equation}\label{eq:simple-root}
+    \Res_\beta \Xi_{E,V}
+    \equiv \frac{\bigl(E'(\beta) + \sqrt{\beta}\,V'(\beta)\bigr)^3}{V'(\beta)^2 E(\beta)}
+    \pmod{\wp(\Fq(\beta))}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+If $n = 1$, then $G = T + c$ has $V = 1$, $\Berl(G) = 0$, and~\eqref{eq:berl-odd} holds trivially ($L = 0$, empty sum). Assume $n \ge 2$ (so $E \ne 0$ and $V \ne 0$). Lift $E, V$ to polynomials $\widetilde{E}, \widetilde{V}$ over $W(\Fq)$ matching the degree parity and leading coefficients of $G$, and form the monic lift $\widetilde{G}(T) = \widetilde{E}(T^2) + T\widetilde{V}(T^2) = \prod_{i=1}^n (T - \tilde{r}_i)$. Comparing $\widetilde{G}(-\tilde{r}_i)$ in factored form and even--odd form (using $\widetilde{E}(\tilde{r}_i^2) = -\tilde{r}_i\widetilde{V}(\tilde{r}_i^2)$) gives
+\[
+  -2\tilde{r}_i\,\widetilde{V}(\tilde{r}_i^2)
+  = \widetilde{G}(-\tilde{r}_i)
+  = (-2\tilde{r}_i)(-1)^{n-1}\prod_{j \ne i}(\tilde{r}_i + \tilde{r}_j),
+\]
+whence $\widetilde{V}(\tilde{r}_i^2) = (-1)^{n+1}\prod_{j \ne i}(\tilde{r}_i + \tilde{r}_j)$ (by formal polynomial identity in the roots, valid also if $\tilde{r}_i = 0$). Multiplying over $i = 1, \dots, n$ (noting that $n(n+1)$ is always even) yields the exact norm identity
+\[
+  \Norm_{\widetilde{G}}\bigl(\widetilde{V}(T^2)\bigr)
+  = \prod_{1 \le i < j \le n} (\tilde{r}_i + \tilde{r}_j)^2
+  = \disc_+(\widetilde{G}).
+\]
+Differentiating gives $\widetilde{G}'(T) = \widetilde{V}(T^2)(1 + 2U)$, where in the \'etale algebra $W(\Fq)[T]/(\widetilde{G})$,
+\[
+  U := \frac{T \widetilde{E}'(x) + x \widetilde{V}'(x)}{\widetilde{V}(x)} \qquad (x = T^2).
+\]
+Since $\disc(\widetilde{G}) = (-1)^{\binom{n}{2}} \Norm_{\widetilde{G}}(\widetilde{G}'(T))$, dividing by $\disc_+(\widetilde{G}) = \Norm_{\widetilde{G}}(\widetilde{V}(T^2))$ yields
+\[
+  \frac{\disc(\widetilde{G})}{\disc_+(\widetilde{G})}
+  = (-1)^{\binom{n}{2}} \Norm_{\widetilde{G}}(1 + 2U)
+  \equiv (-1)^{\binom{n}{2}}\bigl(1 + 2T_1 + 2(T_1^2 - T_2)\bigr) \pmod 8,
+\]
+where $T_i := \Tr_{\widetilde{G}}(U^i)$ (cf.~\cite[Section~2]{Car15}).
+
+Writing $P_0 := \widetilde{E}'/\widetilde{V}$, $Q := x\widetilde{V}'/\widetilde{V}$, and $R := \widetilde{E}^2 - x\widetilde{V}^2$ (the norm of $\widetilde{G}$ down to $x = T^2$), pushing the root-trace differentials $U\,d\log \widetilde{G}$ and $U^2\,d\log \widetilde{G}$ down along $T \mapsto x = T^2$ yields
+\begin{align*}
+  (T \mapsto x)_*(U\,d\log \widetilde{G})
+  &= Q\,d\log R + P_0\,\frac{\widetilde{E}\widetilde{V} + 2x(\widetilde{E}\widetilde{V}' - \widetilde{V}\widetilde{E}')}{R}\,dx, \\
+  (T \mapsto x)_*(U^2\,d\log \widetilde{G})
+  &= (x P_0^2 + Q^2)\,d\log R + 2 P_0 Q\,\frac{\widetilde{E}\widetilde{V} + 2x(\widetilde{E}\widetilde{V}' - \widetilde{V}\widetilde{E}')}{R}\,dx.
+\end{align*}
+By the residue theorem on $\mathbb{P}^1_x$, the sum of residues at the roots of $R$ equals minus the sum of residues at the finite poles $\widetilde{V} = 0$ and at $x = \infty$: write $T_i = T_i^{(\mathrm{fin})} + T_i^{(\infty)}$ accordingly (where $T_i^{(\infty)} := -\Res_{T=\infty}(U^i\,d\log\widetilde{G})$). At $\widetilde{V} = 0$, the first differential has polar part congruent to $4x\widetilde{V}'\widetilde{E}'/(\widetilde{V}\widetilde{E})\,dx$, so $T_1^{(\mathrm{fin})} \equiv 0 \pmod 4$; hence $2T_1 + 2T_1^2 \equiv 2T_1^{(\infty)} + 2(T_1^{(\infty)})^2 \pmod 8$. In $\frac{1}{2}(x P_0^2 + Q^2)\,d\log R + P_0 Q\frac{\widetilde{E}\widetilde{V} + 2x(\widetilde{E}\widetilde{V}'-\widetilde{V}\widetilde{E}')}{R}\,dx$, substituting $R' = 2\widetilde{E}\widetilde{E}' - \widetilde{V}^2 - 2x\widetilde{V}\widetilde{V}'$ shows that every term without $\widetilde{V}$ in the denominator is regular at $\widetilde{V} = 0$, while in the polar terms (which have pole order at most $\widetilde{V}^{-2}$) one may replace $R$ by $\widetilde{E}^2$ modulo $2$. Reducing modulo $2$ gives precisely $\Xi_{E,V}$ in~\eqref{eq:xi-def} (valid also at repeated factors $\pi^e \parallel V$, since $\widetilde{E}$ is invertible modulo $\pi^{2e}$ and $V$-primary partial fractions commute with reduction modulo $2$).
+
+For the infinity residue $T_i^{(\infty)} = [T^{-1}](U^i\,d\log\widetilde{G}/dT)$:
+\begin{itemize}[leftmargin=2em]
+  \item When $n = 2L+1$ is odd, $\deg \widetilde{V} = L \ge \deg \widetilde{E}$, so $U = L + O(T^{-1})$ at $\infty$, giving $T_1^{(\infty)} = n L$ and $T_2^{(\infty)} = n L^2$. Since $\binom{2L+1}{2} = L(2L+1) \equiv L \pmod 2$, the normalized infinity constant modulo $8$ reduces to $(1 - (-1)^L(1 + 2L))/4 \bmod 2 = \lfloor (L+1)/2 \rfloor \bmod 2$, proving~\eqref{eq:berl-odd}.
+  \item When $n = 2L$ is even, put $m := \deg V < L$, $p := 2(L - m) - 1 \ge 1$, and $z := T\widetilde{V}(T^2)/\widetilde{E}(T^2) = c T^{-p}(1 + O(T^{-2}))$, so $\widetilde{G}(T) = \widetilde{E}(T^2)(1 + z)$. Splitting $U = U_{\mathrm{odd}} + U_{\mathrm{even}}$ into odd and even powers of $T$ gives $U_{\mathrm{odd}} = T\widetilde{E}'/\widetilde{V} = L z^{-1}(1 + O(T^{-2}))$ and $U_{\mathrm{even}} = T^2\widetilde{V}'/\widetilde{V} = m + O(T^{-2})$. Expanding $d\log\widetilde{G} = \frac{2T\widetilde{E}'}{\widetilde{E}}\,dT + (1 - z + z^2 - \cdots)\,dz$ and matching $T$-parity and pole orders at $\infty$ extracts
+  \[
+    T_1^{(\infty)} = 2Lm - pL, \qquad
+    T_2^{(\infty)} = 2\widetilde{\Psi} + 2Lm^2 - 2pLm + pL^2,
+  \]
+  where $\widetilde{\Psi} := [x^{-1}]\,\frac{x\widetilde{E}'(x)^3}{\widetilde{V}(x)^2\widetilde{E}(x)}$ comes from $U_{\mathrm{odd}}^2 \cdot \frac{2T\widetilde{E}'}{\widetilde{E}}\,dT$, $-2pLm$ comes from $2U_{\mathrm{odd}}U_{\mathrm{even}}\,dz$, and $+pL^2$ comes from $U_{\mathrm{odd}}^2(-z\,dz)$ (all higher terms of $d\log(1+z)$ have order $\le -p-1 \le -2$). Substituting $T_1^{(\infty)}$ and $T_2^{(\infty)}$ into $(-1)^{\binom{2L}{2}}\bigl(1 + 2T_1^{(\infty)} + 2((T_1^{(\infty)})^2 - T_2^{(\infty)}) - 2T_2^{(\mathrm{fin})}\bigr) \pmod 8$ shows that $-4\widetilde{\Psi}$ is the sole $E$-dependent infinity term, reducing after division by $4$ and modulo $2$ to $\Psi_V(E)$ plus a constant $b_{L,V}$ depending only on $L$ and $m = \deg V$. This proves~\eqref{eq:berl-even}.
+\end{itemize}
+
+For part~\textup{(c)}, changing $E$ by $\pi^{2e} W$ changes $E'$ by $\pi^{2e} W'$ in characteristic $2$, leaving every term of $\Xi_{E,V}$ unchanged modulo $\pi^0$ at $\pi^e \parallel V$. Finally, at a simple root $\beta$ of $V$, the double pole $V^2$ has no cubic term in its Taylor expansion at $\beta$ (since $(V(x))^2 = v(\beta)^2(x-\beta)^2 + O((x-\beta)^4)$ in characteristic $2$), so $\Res_\beta \frac{xA^3 + x^2 A v^2}{V^2 E}dx = \bigl.\frac{d}{dx}\bigl(\frac{xA^3 + x^2 A v^2}{E}\bigr)\bigr|_{x=\beta} / v(\beta)^2$. Adding the simple-pole terms of~\eqref{eq:xi-def} gives, evaluated at $\beta$,
+\[
+  \frac{A^3}{v^2 E} + \frac{\beta A^4}{v^2 E^2} + \frac{\beta^3 v^2}{E^2} + \frac{\beta A}{E}.
+\]
+Because $\Fq(\beta)$ is a perfect field of characteristic $2$, replacing the squares $\beta A^4 / (v^2 E^2)$ and $\beta^3 v^2 / E^2$ by their square roots $\sqrt{\beta} A^2 / (v E)$ and $\beta^{3/2} v / E$ leaves the class modulo $\wp(\Fq(\beta))$ unchanged, and summing yields $(A + \sqrt{\beta}v)^3 / (v^2 E)$, proving~\eqref{eq:simple-root}.
+\end{proof}
+
+\begin{remark}[Reciprocal-pole parameterization in $E = P^2 + x D^2$]\label{rem:reciprocal}
+Splitting $E(x)$ once more into even and odd powers of $x$, write $E(x) = P(x)^2 + x D(x)^2$ (using inverse Frobenius on coefficients, which is bijective on $\Fq$). Then $E'(x) = D(x)^2$ is completely determined by $D$ alone, while at every simple root $\beta$ of $V$ (in $K_\pi := \Fq[x]/(\pi)$ with $\beta = x \bmod \pi$),
+\[
+  E(\beta) = \bigl(P(\beta) + \sqrt{\beta}\,D(\beta)\bigr)^2.
+\]
+Taking the square root of~\eqref{eq:simple-root} inside the absolute trace $\Tr_{K_\pi/\Ft}$ yields the exact reciprocal-pole additive phase
+\begin{equation}\label{eq:reciprocal-pole}
+  \Tr_{K_\pi/\Ft}\!\left(\Res_\beta \Xi_{E,V}\right)
+  = \Tr_{K_\pi/\Ft}\!\left(\frac{\bigl(D(\beta)^2 + \sqrt{\beta}\,V'(\beta)\bigr)^{3/2}}{V'(\beta)\bigl(P(\beta) + \sqrt{\beta}\,D(\beta)\bigr)}\right).
+\end{equation}
+Thus, once $V$ and $D$ are frozen, the local M\"obius phase at each simple factor $\pi \mid V$ is a pure Artin--Schreier rational phase $\psi_\pi\bigl(a_\pi / (P(\beta) + c_\pi)\bigr)$ with a single simple pole at $P(\beta) = c_\pi := \sqrt{\beta}\,D(\beta)$ (where the polynomial fails to be squarefree), whose numerator $a_\pi$ is nonzero whenever $D(\beta)^2 \ne \sqrt{\beta}\,V'(\beta)$. For a square-shifted polynomial $G + K_i(T)^2 = (E(x) + K_i^{[2]}(x)) + T V(x)$ (where $K_i^{[2]}(T^2) := K_i(T)^2$ squares coefficients), writing $K_i^{[2]}(x) = P_i(x)^2 + x D_i(x)^2$ leaves $V$ unchanged and shifts $(P, D) \mapsto (P + P_i, D + D_i)$. Hence the effective pole denominator at $\beta$ translates to $(P(\beta) + \sqrt{\beta}\,D(\beta)) + (P_i(\beta) + \sqrt{\beta}\,D_i(\beta)) = P(\beta) + c_\pi + K_i(\sqrt{\beta})$, while the numerator becomes $\bigl((D(\beta) + D_i(\beta))^2 + \sqrt{\beta}\,V'(\beta)\bigr)^{3/2}$ and vanishes precisely when $(D(\beta) + D_i(\beta))^2 = \sqrt{\beta}\,V'(\beta)$. When the numerator vanishes, the squarefreeness puncture at $P(\beta) = c_\pi + K_i(\sqrt{\beta})$ remains, though there is no pole in the rational phase.
+\end{remark}
+
+%======================================================================
+\section{Common-Kernel \texorpdfstring{$k$}{k}-Point Chowla and All \texorpdfstring{$2^k$}{2\string^k} Sign Patterns}\label{sec:chowla}
+%======================================================================
+
+In this section we prove Theorem~\ref{thm:chowla-k} and Corollary~\ref{cor:sign-patterns}.
+
+\subsection{The exact common-kernel gcd reduction}
+Suppose $h_i = h_0 + S R_i^2$ ($1 \le i \le k$) are distinct polynomials of degree $< N$, where $S \in \Fq[T]$ is monic squarefree of degree $s$. Note that if $s + d_M \ge N/4$, then the desired bound~\eqref{eq:chowla-k} is trivial; thus we may assume $s + d_M < N/4$. Since $h_1 \in \Fq[T]_{<N}$ and $h_i + h_1 = S(R_i + R_1)^2$, replacing $F$ by $F + h_1$ preserves $\MN(\Fq)$, translates the progression $F \equiv r \pmod M$ to $F \equiv r + h_1 \pmod M$, and replaces $h_i$ by $S \widetilde{R}_i^2$ with $\widetilde{R}_i := R_i + R_1$ (satisfying $\deg(S \widetilde{R}_i^2) = \deg(h_i + h_1) < N$ for every $i$). Dropping tildes, we may therefore assume $h_i = S R_i^2 \in \Fq[T]_{<N}$.
+
+\begin{lemma}[Exact $k$-point common-kernel reduction]\label{lem:gcd-red}
+Let $S \in \Fq[T]$ be monic squarefree of degree $s$, and let $h_i = S R_i^2$ ($1 \le i \le k$). For any monic $F \in \MN(\Fq)$, put $d := \gcd(F, S)$, $U := S / d$, $F_1 := F / d$, and $Y := U F_1 \in \mathcal{M}_{n'}(\Fq)$, where $n' := N + s - 2\deg d$. Then for every $1 \le i \le k$,
+\begin{equation}\label{eq:gcd-red}
+  \mu(F + S R_i^2)
+  = \ind_{\gcd(d,\, F_1 + U R_i^2) = 1}\,\mu(d)\,\mu(U)\,\mu\bigl(Y + (U R_i)^2\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $S = d U$ is squarefree, $\gcd(d, U) = 1$ and $\mu(U)^2 = 1$. By definition of $d = \gcd(F, S)$, we have $\gcd(F_1, U) = 1$, whence $\gcd(F_1 + U R_i^2, U) = \gcd(F_1, U) = 1$. Now $F + S R_i^2 = d(F_1 + U R_i^2)$ implies $\mu(F + S R_i^2) = \ind_{\gcd(d, F_1 + U R_i^2) = 1}\mu(d)\mu(F_1 + U R_i^2)$. Multiplying by $\mu(U)^2 = 1$ and using $\gcd(U, F_1 + U R_i^2) = 1$ gives $\mu(U)\mu(F_1 + U R_i^2) = \mu(U(F_1 + U R_i^2)) = \mu(Y + (U R_i)^2)$, proving~\eqref{eq:gcd-red}.
+\end{proof}
+
+Notice that the map $F \mapsto (d, Y)$ is injective (recovering $F = d Y / U$) and partitions the progression $F \equiv r + h_1 \pmod M$ into disjoint strata indexed by $d \mid S$ and residue classes of $Y$ modulo $A^4$, where $A := S M$ has degree $b := s + d_M$. Within each class of $Y \bmod A^4$, every admissibility condition of the $d$-stratum---namely $U \mid Y$, $\gcd(Y/U, U) = 1$ (determined modulo $U^2 \mid A^2$), the gcd indicators $\ind_{\gcd(d, Y/U + U R_i^2) = 1}$ (determined modulo $dU = S \mid A$), and the congruence $d Y / U \equiv r + h_1 \pmod M$ (determined modulo $UM \mid A$)---is completely determined. Moreover, since $s + d_M < N/4$, every $d \mid S$ has $0 \le \deg d \le s < N/4$, so $n' = N + s - 2\deg d$ satisfies $N - s \le n' \le N + s$ (whence $n' \asymp N$ uniformly), and $\deg((U R_i)^2) = \deg U + \deg(S R_i^2) - \deg d < N + s - 2\deg d = n'$. Consequently, to prove Theorem~\ref{thm:chowla-k} (without losing any divisor factor $2^{\omega(S)}$), it suffices to prove the following relative square-shift bound inside every prescribed congruence class $Y \equiv y_0 \pmod{A^4}$:
+
+\begin{proposition}[Relative square-shift correlation in progressions]\label{prop:rel-square}
+Let $q = 2^a$ and $k \ge 1$ be fixed. Let $A \in \Fq[T]$ be monic of degree $b \ge 0$, let $y_0 \in \Fq[T]$, and let $K_1, \dots, K_k \in \Fq[T]$ be distinct polynomials with $\deg(K_i^2) < n'$. Then
+\begin{equation}\label{eq:rel-square}
+  \left|\sum_{\substack{Y \in \mathcal{M}_{n'}(\Fq) \\ Y \equiv y_0 \pmod{A^4}}}
+        \prod_{i=1}^k \mu(Y + K_i^2)\right|
+  \ll_{q,k} \#\bigl\{Y \in \mathcal{M}_{n'}(\Fq) : Y \equiv y_0 \pmod{A^4}\bigr\}
+            \min\!\left(1,\, \frac{b + \log(2n')}{n'}\right).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We may assume $t_0 := C_{q,k}(b + \log(2n'))$ satisfies $t_0 \le c_0 n'$ for a sufficiently small constant $c_0 = c_0(q,k) > 0$, as otherwise~\eqref{eq:rel-square} is trivial. In this range $4b < n'/2$, so the progression $\{Y \in \mathcal{M}_{n'}(\Fq) : Y \equiv y_0 \pmod{A^4}\}$ is nonempty of exact cardinality $q^{n' - 4b}$, and we normalize by $q^{n' - 4b}$. Write $Y(T) = E(T^2) + T V(T^2)$ and $E(x) = P(x)^2 + x D(x)^2$. Letting $A_*(x) := A^{[2]}(x)$ denote the polynomial obtained by squaring every coefficient of $A$ (so $A_*(T^2) = A(T)^2$ and $\deg A_* = b$), separating even and odd powers of $T$ twice shows that the congruence $Y \equiv y_0 \pmod{A^4}$ is equivalent to three independent congruences of total codimension $4b$:
+\[
+  V \equiv V_0 \pmod{A_*^2}, \qquad
+  P \equiv P_0 \pmod{A_*}, \qquad
+  D \equiv D_0 \pmod{A_*},
+\]
+leaving $V, P, D$ completely independent and uniform on their respective affine polynomial intervals of exact free dimensions
+\[
+  m_{\mathrm{free}} = \lfloor n'/2 \rfloor - 2b, \qquad
+  d_P = \lfloor (n'+3)/4 \rfloor - b, \qquad
+  d_D = \lfloor (n'+1)/4 \rfloor - b.
+\]
+
+\emph{Step 1: Exceptional derivative fibers.}
+In positive even degree $n' = 2L$ ($L \ge 1$), first remove the single fiber $V = 0$: on this fiber every shifted polynomial $Y + K_i^2 = E(T^2) + K_i(T)^2$ is a square of degree $n' \ge 2$ and hence $\mu(Y + K_i^2) = 0$, contributing identically zero. On all remaining fibers ($V \ne 0$), put $m := \deg V$ (so $m = L$ if $n' = 2L+1$ is odd, and $0 \le m < L$ if $n' = 2L$ is even), and normalize $\widehat{V} := \lc(V)^{-1} V$ to a monic polynomial of degree $m$ when counting monic prime and squarefull divisors. Let $J := \prod_{\pi^e \parallel \widehat{V},\, e \ge 2} \pi^e$ be the squarefull part of $\widehat{V}$, and let $\omega(V) := \omega(\widehat{V})$ be the number of distinct monic irreducible factors of $V$. Unconditionally over monic polynomials of degree $m \le L$ (and hence also upon averaging over $\lc(V) \in \Fq^\times$ and $0 \le m < L$ in even degree), the probability that $\deg J > t_0/100$ is bounded by counting square divisors $B^2 \mid \widehat{V}$ with $\deg B \ge t_0/300$ (since every squarefull polynomial of degree $d$ has a square divisor of degree $\ge 2d/3$), costing $O_q(q^{-t_0/300})$; conditioning on $V \equiv V_0 \pmod{A_*^2}$ multiplies this tail by at most $q^{2b}$, which remains $O_q(n'^{-3})$ for $C_{q,k}$ large enough. Similarly, $\E[2^{\omega(\widehat{V})}] \le \E[\tau(\widehat{V})] = O_q(n')$ gives $\Prob(\omega(V) > t_0 / (1000\log_q C_k)) \ll_{q,k} n'^{-3}$ (for any fixed constant $C_k$). In even degree $n' = 2L$, we likewise discard $L - m > t_0/1000$ at cost $q^{2b - t_0/1000} \ll n'^{-3}$.
+
+\emph{Step 2: Two usable medium simple factors $\pi_0, \pi_1 \mid V$.}
+Set $D_1 := C_1 t_0$ with a sufficiently large constant $C_1 = C_1(q, k)$ (so $D_1 \ge 4\log_q(2n')$ and $D_1 \le n'/64 < m_{\mathrm{free}}$ in the nontrivial range). We claim that outside a relative fraction $O_{q,k}(D_1/n')$ of $V \equiv V_0 \pmod{A_*^2}$, $V$ has two distinct simple monic prime factors $\pi_0, \pi_1 \nmid A_*$ such that:
+\begin{itemize}[leftmargin=2em]
+  \item $D_1 \le \deg \pi_0 \le n'/32$, and $\deg \pi_1 \ge D_1$;
+  \item neither $\pi_0$ nor $\pi_1$ divides any nonzero shift difference $(K_i + K_j)^{[2]}$ ($1 \le i < j \le k$; vacuous when $k = 1$).
+\end{itemize}
+To see this, observe first that for \emph{any} monic irreducible $\pi \nmid A_*$, on the affine interval $V \equiv V_0 \pmod{A_*^2}$ of free dimension $m_{\mathrm{free}}$, the divisibility constraint $\pi \mid V$ is an independent linear constraint of codimension $\min(\deg\pi, m_{\mathrm{free}})$, giving the exact CRT density $|\pi|^{-1}$ when $\deg\pi \le m_{\mathrm{free}}$ and in general $\Prob(\pi \mid V) \le q^{-\min(\deg\pi,\, m_{\mathrm{free}})}$ (since $V = V_0 + A_*^2 U$ has at most one solution $U \in \Fq[x]_{<m_{\mathrm{free}}}$ modulo $\pi$ when $\deg\pi > m_{\mathrm{free}}$).
+
+Let $\mathcal{P}_1$ be the set of monic irreducibles $\pi \nmid A_*$ with $D_1 \le \deg\pi \le n'/32$. Since $m_{\mathrm{free}} \ge n'/3$, divisibility by squarefree products $d$ of primes in $\mathcal{P}_1$ of degree $\deg d \le n'/6$ has exact CRT density $|d|^{-1}$. Hence the centered orthonormal products $\prod_{\pi \mid d} (|\pi|-1)^{-1/2}(|\pi|\ind_{\pi \mid V} - 1)$ ($\deg d \le n'/6$) satisfy Bessel's inequality: on the avoidance event $\{\forall \pi \in \mathcal{P}_1,\, \pi \nmid V\}$, the sum of their squared values equals $\sum_{d \text{ from }\mathcal{P}_1,\, \deg d \le n'/6} \prod_{\pi \mid d}(|\pi|-1)^{-1}$. The untruncated Euler product $\prod_{\pi \in \mathcal{P}_1}(1 + (|\pi|-1)^{-1})$ is $\asymp_q n' / D_1$, and under the corresponding product measure the expected degree of $d$ is at most $n'/32 + O_q(1)$, so by Markov's inequality a positive constant fraction survives truncation at $\deg d \le n'/6$. Bessel's inequality therefore bounds the avoidance probability by $O_q(D_1/n')$.
+
+For the second factor $\pi_1$, let $S_{\mathrm{sm}}(V) := \sum_{\pi \mid V,\, \pi \nmid A_*,\, \deg\pi < D_1} \deg\pi$ be the total degree of all distinct monic prime factors of $V$ coprime to $A_*$ of degree $< D_1$. Since $\deg\pi < D_1 \le m_{\mathrm{free}}$, we have $\E[S_{\mathrm{sm}}(V)] = \sum_{\deg\pi < D_1,\, \pi \nmid A_*} \deg\pi \cdot q^{-\deg\pi} \ll_q D_1$, so by Markov's inequality, outside relative mass $O_q(D_1/n')$ we have $S_{\mathrm{sm}}(V) < n'/8$. On the remaining good set (where $m \ge n'/2 - t_0/1000 - 1$, $\deg J \le t_0/100$, $\deg\pi_0 \le n'/32$, $\deg\gcd(\rad(\widehat{V}), A_*) \le b$, and $S_{\mathrm{sm}}(V) < n'/8$), the product of all simple monic prime factors $\pi \mid V$ satisfying $\pi \nmid A_*$, $\pi \ne \pi_0$, and $\deg\pi \ge D_1$ has total degree
+\[
+  \ge m - \deg J - b - \deg\pi_0 - S_{\mathrm{sm}}(V)
+  \ge \frac{n'}{2} - \frac{t_0}{50} - \frac{n'}{32} - \frac{n'}{8} > \frac{n'}{4} > 0,
+\]
+so it is nonempty and therefore contains a simple prime factor $\pi_1 \nmid A_*$ distinct from $\pi_0$ with $\deg\pi_1 \ge D_1$. Finally, when $k \ge 2$, each nonzero shift difference $(K_i + K_j)^{[2]}$ has degree $< n'/2$ and hence at most $n'/D_1$ prime factors of degree $\ge D_1$; by the conditional divisibility bound $\Prob(\pi \mid V) \le q^{-\min(\deg\pi, m_{\mathrm{free}})} \le q^{-D_1}$ for every $\pi \nmid A_*$ with $\deg\pi \ge D_1$, a direct union bound over all $\le \binom{k}{2}(n'/D_1)$ such primes ensures that $V$ shares no prime factor $\pi \nmid A_*$ of degree $\ge D_1$ with any $(K_i + K_j)^{[2]}$, outside relative mass $O_{q,k}((n'/D_1) q^{-D_1}) \ll_{q,k} n'^{-2}$.
+
+\emph{Step 3: Freezing local jets and infinity phase.}
+Fix a good $V$ as above and a polynomial $D \equiv D_0 \pmod{A_*}$. By Proposition~\ref{prop:berlekamp}\textup{(c)}, the residue contributions at $J$ and at primes dividing $A_*$ depend only on $P \bmod A_* J$. In even degree $n' = 2L$, since $L - m \le t_0/1000$, the infinity term $\Psi_V(E) = [x^{-1}]x E'^3/(V^2 E)$ depends only on the top $2(L - m) + O(1) \le t_0/400$ coefficients of $P$ (freezing those top coefficients holds $\Psi_V$ constant across all $k$ shifts $E + K_i^{[2]}$). In odd degree, the infinity term is already constant by~\eqref{eq:berl-odd}.
+
+At the retained simple factor $\pi_1$ (of degree $b_1 \ge D_1$), write each square shift as $K_i^{[2]}(x) = P_i(x)^2 + x D_i(x)^2$. By Remark~\ref{rem:reciprocal}, the $i$-th shifted numerator at $\beta = x \bmod \pi_1$ vanishes precisely when
+\[
+  \bigl(D(\beta) + D_i(\beta)\bigr)^2 = \sqrt{\beta}\,V'(\beta),
+\]
+which determines a unique residue of $D \bmod \pi_1$ for each $1 \le i \le k$. Averaging over $D$ on its affine interval of exact dimension $d_D = \lfloor (n'+1)/4 \rfloor - b$, the probability that any of the $k$ numerators vanishes at $\pi_1$ is at most $k q^{-\min(b_1, d_D)} \ll_k n'^{-3}$.
+
+\emph{Step 4: Full-dimension subgroup differencing and Artin--Schreier completion.}
+On a good fiber $(V, D)$ with frozen $P \bmod A_* J$ and frozen top $O(t_0/400)$ coefficients, the remaining free $P$ ranges uniformly over an affine polynomial box $W = P_0' + W_0$, where $W_0 := A_* J \cdot \Fq[x]_{<d'}$ has $\Fq$-dimension
+\[
+  d' \ge \frac{m}{2} - b - \deg J - \frac{t_0}{400} - O(1) \ge \frac{m}{2} - \frac{t_0}{50}.
+\]
+Let $H := A_* J \pi_0 \cdot \Fq[x]_{<d' - b_0}$ be the translation subgroup of $W_0$ divisible by $\pi_0$ (where $b_0 := \deg \pi_0 \in [D_1, n'/32]$). Write the summand on $W$ as $w(P) B(P)$, where $w(P)$ is the local factor at $\pi_0$ ($|w(P)| \le 1$, constant on cosets of $H$) and $B(P)$ is the product of all remaining local factors (each of modulus $1$ away from the excluded squarefree poles, and $0$ at the excluded poles). Averaging over $h \in H$ and applying Cauchy--Schwarz in $P \in W$ gives the exact full-dimension subgroup differencing inequality:
+\begin{equation}\label{eq:subgroup-diff}
+  \left|\E_{P \in W} w(P) B(P)\right|^2
+  = \left|\E_{P \in W} w(P)\,\E_{h \in H} B(P + h)\right|^2
+  \le \E_{h \in H} \left|\E_{P \in W} B(P + h)\overline{B(P)}\right|.
+\end{equation}
+Notice that the inner average over $P \in W$ retains the \emph{full} dimension $d'$ (no $d' - b_0$ loss) and the local factor at $\pi_0$ has been completely removed.
+
+Now define $V_{\mathrm{rem}}$ to be the product of all simple monic irreducible factors $\pi$ of $V$ with $\pi \nmid A_*$ and $\pi \ne \pi_0$, and examine each increment $h \in H$:
+\begin{itemize}[leftmargin=2em]
+  \item At $\pi_1$, all $k$ numerators are nonzero by Step~3 and the $k$ pole locations $c_{\pi_1} + K_i(\sqrt{\beta})$ are pairwise distinct (since $\pi_1 \nmid (K_i + K_j)^{[2]}$ when $k \ge 2$, and trivially for $k = 1$). Thus the differenced phase $B(P+h)\overline{B(P)}$ has $2k$ distinct simple poles with nonzero residues at $\pi_1$ unless $h(\beta) \in \{K_i(\sqrt{\beta}) + K_j(\sqrt{\beta}) : 1 \le i, j \le k\}$ (which for $k = 1$ simply means $h(\beta) = 0$). Since $H \bmod \pi_1$ has $\Fq$-dimension $\min(b_1, d' - b_0)$, the collision probability at $\pi_1$ is at most $k^2 q^{-\min(b_1, d' - b_0)} \ll_k q^{-D_1}$.
+  \item For every non-colliding $h \in H$, factor $V_{\mathrm{rem}} = V_{\mathrm{act}} V_{\mathrm{inact}}$, where $V_{\mathrm{act}}$ is the product of all \emph{active} primes $\pi \mid V_{\mathrm{rem}}$ at which the differenced rational phase has at least one surviving simple pole with nonzero residue, and $V_{\mathrm{inact}}$ is the product of all \emph{inactive} primes $\pi \mid V_{\mathrm{rem}}$ (where all rational-phase poles cancel or have zero numerator). Let $g := \deg V_{\mathrm{act}}$; since $\pi_1 \mid V_{\mathrm{act}}$, we have $D_1 \le g \le m - b_0$.
+  \item First Fourier-expand every inactive prime $\pi \mid V_{\mathrm{inact}}$: its local factor is the squarefreeness puncture indicator $\ind_{P \bmod \pi \notin \mathcal{E}_\pi} = 1 - \sum_{a \in \mathcal{E}_\pi} \ind_{P \equiv a \pmod \pi}$ excluding $|\mathcal{E}_\pi| \le 2k$ residues, which expands into additive characters of $\Fq[x]/(\pi)$ with $\ell^1$-norm at most $1 + 2k$. Multiplying across all $\pi \mid V_{\mathrm{inact}}$ gives a sum of additive characters $\eta$ of $\Fq[x]/(V_{\mathrm{inact}})$ with $\sum_\eta |c(\eta)| \le (1 + 2k)^{\omega(V_{\mathrm{inact}})}$.
+  \item For each Fourier term $\eta$, view $P \mapsto \eta(P \bmod V_{\mathrm{inact}})$ as an additive character on the translation space $W_0$. If $\eta$ is nontrivial on $\ker\bigl(W_0 \to \Fq[x]/(V_{\mathrm{act}})\bigr)$, then because the active factor depends only on $P \bmod V_{\mathrm{act}}$, summing over cosets of that kernel vanishes identically. If $\eta$ is trivial on that kernel, it descends to the affine image $W_{\mathrm{im}} \subset \Fq[x]/(V_{\mathrm{act}})$ (of $\Fq$-dimension $\min(g, d')$) and extends to an additive character $\widetilde{\eta}$ of the CRT ring $\Fq[x]/(V_{\mathrm{act}})$. Completing $W_{\mathrm{im}}$ inside $\Fq[x]/(V_{\mathrm{act}})$ via orthogonal additive characters gives a factor $q^{-\min(g, d')}$ times the maximum over all additive twist characters $\chi$ of $\Fq[x]/(V_{\mathrm{act}})$ of the complete CRT sum.
+  \item At each active prime $\pi \mid V_{\mathrm{act}}$, let $\mathcal{P}_\pi \subseteq \mathcal{E}_\pi$ be the nonempty set of surviving simple poles ($1 \le |\mathcal{P}_\pi| \le 2k$) and $\mathcal{E}_\pi \setminus \mathcal{P}_\pi$ the remaining excluded squarefreeness punctures where a pole canceled or a numerator vanished ($|\mathcal{E}_\pi \setminus \mathcal{P}_\pi| \le 2k$). Splitting the sum over $K_\pi \setminus \mathcal{E}_\pi$ as the sum over $K_\pi \setminus \mathcal{P}_\pi$ minus the $|\mathcal{E}_\pi \setminus \mathcal{P}_\pi|$ excluded punctures, the classical one-variable Artin--Schreier Weil bound~\cite[Theorem~3.1]{Car15} bounds the complete rational-function sum (whose simple poles survive every linear additive twist $\chi_\pi$) by $(4k + 1)|\pi|^{1/2}$, while the punctures contribute at most $2k$. Hence each active prime contributes at most $(6k + 1)|\pi|^{1/2}$. Multiplying across all $\pi \mid V_{\mathrm{act}}$ and combining with $\sum_\eta |c(\eta)| \le (1 + 2k)^{\omega(V_{\mathrm{inact}})}$ yields the normalized inner bound
+  \begin{equation}\label{eq:weil-completion}
+    \left|\E_{P \in W} B(P + h)\overline{B(P)}\right|
+    \le C_k^{\omega(V)}\, q^{g/2 - \min(g, d')}
+  \end{equation}
+  with $C_k := 6k + 1$.
+\end{itemize}
+Check the exponent $g/2 - \min(g, d')$:
+\begin{itemize}[leftmargin=2em]
+  \item If $g \le d'$, then $g/2 - g = -g/2 \le -D_1 / 2$.
+  \item If $g > d'$, then since $g \le m - b_0$ and $d' \ge m/2 - t_0/50$, we have $g/2 - d' \le -b_0/2 + t_0/50 \le -D_1/2 + t_0/50$.
+\end{itemize}
+In both cases, choosing $C_1 = C_1(q, k)$ sufficiently large ensures $C_k^{\omega(V)} q^{g/2 - \min(g, d')} \ll_{q,k} n'^{-4}$. Taking the square root in~\eqref{eq:subgroup-diff} gives $O_{q,k}(n'^{-2})$ on every good fiber, so the total relative error is dominated by the $O_{q,k}(D_1/n') = O_{q,k}((b + \log(2n'))/n')$ exceptional derivative fibers. This proves~\eqref{eq:rel-square}. Finally, summing~\eqref{eq:rel-square} over all disjoint $d$-strata ($d \mid S$) and all admissible classes $y_0 \bmod A^4$ via Lemma~\ref{lem:gcd-red}, and using $n' \asymp N$ uniformly (since $s + d_M < N/4$), the cardinalities sum to $\#\{F \in \MN(\Fq) : F \equiv r + h_1 \pmod M\} = q^{N - d_M}$, completing the proof of Theorem~\ref{thm:chowla-k}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:sign-patterns}]
+For any $\boldsymbol{\epsilon} \in \{-1, 1\}^k$, the exact indicator of $\{\mu(F+h_i) = \epsilon_i\ \forall i\}$ is
+\begin{equation}\label{eq:sign-walsh}
+  \prod_{i=1}^k \frac{\mu(F+h_i)^2 + \epsilon_i \mu(F+h_i)}{2}
+  = 2^{-k} \sum_{I \subseteq \{1,\dots,k\}} \Bigl(\prod_{i \in I} \epsilon_i\Bigr)
+    \Bigl(\prod_{i \in I} \mu(F+h_i)\Bigr)
+    \Bigl(\prod_{j \notin I} \mu(F+h_j)^2\Bigr).
+\end{equation}
+Fix a truncation parameter $z \ge 1$. On each unsigned factor $\mu(F+h_j)^2 = \ind_{F+h_j\text{ squarefree}}$, replace squarefreeness by $\ind_{\pi^2 \nmid (F+h_j)\ \forall \deg\pi \le z}$; the discarded proportion of $F \in \MN$ is at most $k \sum_{\deg\pi > z} |\pi|^{-2} \ll_q k q^{-z}$. The truncated condition is periodic modulo $M_z := \prod_{\deg\pi \le z} \pi^2$ (of fixed degree $O_q(q^z)$). For every nonempty $I \subseteq \{1,\dots,k\}$, applying Theorem~\ref{thm:chowla-k} to each surviving residue class modulo $M_z$ shows that its average vanishes as $N \to \infty$ (since $s = o(N)$). For $I = \emptyset$, exact CRT counting gives $2^{-k}\prod_{\deg\pi \le z}(1 - \#\{h_i \bmod \pi^2\}/|\pi|^2)$. Letting $N \to \infty$ and then $z \to \infty$ yields~\eqref{eq:sign-patterns}.
+
+Finally, for common-kernel shifts $h_i = h_0 + S R_i^2$, working modulo $\pi^2$ in characteristic $2$, $(R_i + \pi W)^2 = R_i^2 + \pi^2 W^2 \equiv R_i^2 \pmod{\pi^2}$. Thus $R_i^2 \bmod \pi^2$ depends only on $R_i \bmod \pi$, so $\#\{h_i \bmod \pi^2\} \le \min(k, |\pi|) < |\pi|^2$ for every prime $\pi$ (even when $q = 2$ and $\deg\pi = 1$, where $|\pi| = 2 < 4 = |\pi|^2$). Hence every local factor is $\ge 1 - |\pi|^{-1}$ (and $\ge 1 - k|\pi|^{-2}$ for $|\pi| > k$), giving a uniform positive lower bound on the Euler product.
+\end{proof}
+
+%======================================================================
+\section{All-Order Gowers Uniformity and Nonclassical Polynomial Phases}\label{sec:gowers}
+%======================================================================
+
+\subsection{The subgroup domination inequality and proof of Theorem~\ref{thm:gowers}}
+
+\begin{lemma}[Subgroup domination inequality for Gowers norms]\label{lem:subgroup-dom}
+Let $G$ be any finite abelian group, $H \le G$ any subgroup, $k \ge 1$ any integer, and $f : G \to \C$ any function. Then
+\begin{equation}\label{eq:subgroup-dom}
+  \|f\|_{U^k(G)}^{2^k}
+  \le \E_{\substack{x \in G \\ h_1, \dots, h_k \in H}}
+      \prod_{\omega \in \{0,1\}^k} \Conj^{|\omega|} f\bigl(x + \omega \cdot h\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Replace the $k$ difference directions $h_1,\dots,h_k$ from $G$ to $H$ one coordinate at a time. Suppose $h_1,\dots,h_{r-1} \in H$ and $h_{r+1},\dots,h_k \in G$ are held fixed, and let $A(x) := \prod_{\omega' \in \{0,1\}^{k-1}} \Conj^{|\omega'|} f(x + \omega' \cdot h')$ be the product over the $(k-1)$-dimensional face omitting coordinate $r$. When $h_r$ varies uniformly over $G$, the average over $x, h_r \in G$ equals
+\[
+  \E_{x, h_r \in G} A(x)\overline{A(x + h_r)} = \left|\E_{x \in G} A(x)\right|^2.
+\]
+When $h_r$ varies uniformly over the subgroup $H$, partitioning $G$ into cosets $I \in G/H$ yields
+\[
+  \E_{x \in G,\, h_r \in H} A(x)\overline{A(x + h_r)}
+  = \E_{I \in G/H} \left|\E_{x \in I} A(x)\right|^2.
+\]
+By Jensen's inequality (convexity of $z \mapsto |z|^2$),
+\[
+  \left|\E_{x \in G} A(x)\right|^2
+  = \left|\E_{I \in G/H} \E_{x \in I} A(x)\right|^2
+  \le \E_{I \in G/H} \left|\E_{x \in I} A(x)\right|^2.
+\]
+Averaging over the remaining directions and iterating for $r = 1, \dots, k$ proves~\eqref{eq:subgroup-dom}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gowers} and Corollary~\ref{cor:linear-systems}]
+Apply Lemma~\ref{lem:subgroup-dom} to $G = G_N = \Fq[T]_{<N}$, $f_N(x) = \mu(T^N + x)$ (which is real-valued, so $\Conj$ acts trivially), and the additive subgroup of squares
+\[
+  H_b := \bigl\{R^2 : R \in \Fq[T]_{<b}\bigr\} \le G_N
+\]
+for any integer $b \ge 1$ with $2(b-1) < N$. Because Frobenius squaring is an injective $\Ft$-linear map on $\Fq[T]$, $H_b$ is an additive subgroup of size $|H_b| = q^b$.
+
+For a random tuple $(h_1,\dots,h_k) \in H_b^k$, two vertices $\omega \cdot h$ and $\omega' \cdot h$ ($\omega \ne \omega'$ in $\{0,1\}^k$) collide if and only if $(\omega \oplus \omega') \cdot h = 0$ for some nonzero $\epsilon \in \{0,1\}^k$. Since $h_1,\dots,h_k$ are independent uniform elements of $H_b$, each fixed nonzero $\epsilon$ has collision probability $q^{-b}$, so by the union bound
+\[
+  \Prob_{h \in H_b^k}\bigl(\text{two vertices collide}\bigr) \le (2^k - 1) q^{-b}.
+\]
+On every colliding tuple, $|\E_x \prod_\omega f_N(x + \omega \cdot h)| \le 1$. On every \emph{non-colliding} tuple, the $2^k$ shifts $\{\omega \cdot h : \omega \in \{0,1\}^k\}$ are pairwise distinct elements of $H_b$, i.e., $2^k$ distinct \emph{square shifts} (common squarefree kernel $S = 1$, $s = 0$). Applying Theorem~\ref{thm:chowla-k} with $M = 1$, $S = 1$, and correlation order $2^k$ bounds every non-colliding expectation by $O_{q,k}(\log(2N)/N)$. Therefore,
+\[
+  \|\mu\|_{U^k(\MN)}^{2^k}
+  \ll_{q,k} \frac{\log(2N)}{N} + (2^k - 1) q^{-b}.
+\]
+Taking $b := \lceil 2\log_q N \rceil$ (valid for all sufficiently large $N$, while bounded $N$ is trivial) makes $q^{-b} \le N^{-2}$, proving~\eqref{eq:gowers-global}.
+
+For the short-interval bound~\eqref{eq:gowers-short}, partition $\MN$ into cosets $I = F_0 + G_h$ ($1 \le h \le N$). Whenever $2(b-1) < h$, we have $H_b \le G_h$, so applying Lemma~\ref{lem:subgroup-dom} inside each interval $I$ and averaging over $I \in \MN/G_h$ gives
+\begin{align*}
+  \E_I \bigl\|\mu|_I\bigr\|_{U^k(I)}^{2^k}
+  &\le \E_{I}\, \E_{\substack{F \in I \\ h_1,\dots,h_k \in H_b}} \prod_{\omega \in \{0,1\}^k} \mu(F + \omega \cdot h) \\
+  &= \E_{\substack{F \in \MN \\ h_1,\dots,h_k \in H_b}} \prod_{\omega \in \{0,1\}^k} \mu(F + \omega \cdot h)
+  \ll_{q,k} \frac{\log(2N)}{N} + (2^k - 1) q^{-b}.
+\end{align*}
+Taking $b := \min(\lfloor (h-1)/2 \rfloor, \lceil 2\log_q N \rceil) \to \infty$ as $h(N) \to \infty$ proves~\eqref{eq:gowers-short}. Corollary~\ref{cor:linear-systems} follows immediately from~\eqref{eq:gowers-global} and the standard generalized von Neumann inequality over finite abelian groups.
+\end{proof}
+
+\subsection{Full-dimension subgroup differencing for nonclassical phases: Proof of Theorem~\ref{thm:nonclassical}}
+
+\begin{lemma}[Difference reduction of nonclassical phases over exponent-$2$ groups]\label{lem:nonclass-diff}
+Let $V$ be any $\Ft$-vector space (abelian group of exponent $2$), let $s \ge 1$, and let $\phi : V \to \R/\Z$ satisfy $\deg_\add \phi \le s$. Put $\ell := \max(1, s - 1)$. Then for any fixed increments $h_1,\dots,h_\ell \in V$, the iterated difference $\tilde{\phi} := \Delta_{h_1}\cdots\Delta_{h_\ell}\phi$ is an affine additive homomorphism $V \to \R/\Z$ whose linear part $\tilde{\phi}(x) - \tilde{\phi}(0)$ takes values exclusively in $\{0, 1/2\} \subset \R/\Z$.
+\end{lemma}
+
+\begin{proof}
+Since $\deg_\add \phi \le s$ and $\ell \ge s - 1$, every second difference $\Delta_u \Delta_v \tilde{\phi}$ vanishes identically on $V$. Setting $L(x) := \tilde{\phi}(x) - \tilde{\phi}(0)$, the identity $\Delta_u \Delta_v \tilde{\phi}(0) = 0$ reads $L(u + v) - L(u) - L(v) = 0$, so $L : V \to \R/\Z$ is a group homomorphism. Because $2x = 0$ for all $x \in V$, we have $2L(x) = L(2x) = L(0) = 0$ in $\R/\Z$, i.e., $L(x) \in \{0, 1/2\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonclassical}]
+Fix $q = 2^a$, $s \ge 1$, and $\phi : G_N \to \R/\Z$ with $\deg_\add \phi \le s$. Put $\ell := \max(1, s - 1)$. We apply the same fiber decomposition $F = E(T^2) + T V(T^2)$, $E = P^2 + x D^2$ as in the proof of Proposition~\ref{prop:rel-square} (with $A = 1$, $b = 0$, $k = 1$), using an enlarged cutoff $D_1 = C_{q,s}\log(2N)$ chosen after fixing $\ell$ and $s$.
+
+As in Steps~1--3 of Proposition~\ref{prop:rel-square}, outside a set of exceptional derivative fibers $(V, D)$ of relative mass $O_{q,s}(D_1/N) = O_{q,s}(\log(2N)/N)$, $V$ has $\deg J \le t_0/100$, $C_s^{\omega(V)} \le q^{t_0/1000}$, $L - m \le t_0/1000$ (in even degree), and two distinct simple prime factors $\pi_0, \pi_1 \mid V$ with $D_1 \le \deg\pi_0 \le N/32$ and $b_1 := \deg\pi_1 \ge D_1$, such that the numerator at $\pi_1$ in~\eqref{eq:reciprocal-pole} is nonzero. Importantly, these exceptional fibers are discarded \emph{before} differencing, so their contribution $O_{q,s}(\log(2N)/N)$ sits outside every root!
+
+Fix a good fiber $(V, D)$ and freeze $P \bmod J$ and the top $O(t_0/400)$ coefficients of $P$ (in even degree), leaving an affine polynomial box $W = P_0' + W_0$ where $W_0 := J \cdot \Fq[x]_{<d'}$ has $\Fq$-dimension $d' \ge m/2 - t_0/50$. Let $H := J \pi_0 \cdot \Fq[x]_{<d' - b_0}$ ($b_0 := \deg \pi_0$). Write the summand on $W$ as $w(P) B(P) e(\phi_W(P))$, where $w(P)$ is the $\pi_0$ local factor (constant on cosets of $H$, $|w| \le 1$), $B(P)$ is the product of all remaining local M\"obius factors, and $\phi_W(P) := \phi\bigl(P^2 + xD^2 + TV(x) - T^N\bigr)$ (using the identification $F = T^N + x$, $x \in G_N$) is a nonclassical polynomial of additive degree $\le s$ on the $\Ft$-affine box $W$.
+
+Apply $\ell$ steps of full-dimension subgroup differencing in $H$:
+\begin{itemize}[leftmargin=2em]
+  \item Step 1 removes $w(P)$ via~\eqref{eq:subgroup-diff}, obtaining
+  \[
+    \left|\E_{P \in W} w(P) B(P) e(\phi_W(P))\right|^2
+    \le \E_{h_1 \in H} \left|\E_{P \in W} B(P+h_1)\overline{B(P)}\,e\bigl(\Delta_{h_1}\phi_W(P)\bigr)\right|.
+  \]
+  \item For steps $2, \dots, \ell$, since $W$ is invariant under translation by $H$, every $g : W \to \C$ satisfies
+  \[
+    \left|\E_{P \in W} g(P)\right|^2
+    = \left|\E_{P \in W} \E_{h \in H} g(P + h)\right|^2
+    \le \E_{P \in W} \left|\E_{h \in H} g(P + h)\right|^2
+    = \E_{h \in H} \E_{P \in W} g(P + h)\overline{g(P)}.
+  \]
+  Applying Cauchy--Schwarz / Jensen and iterating this $\ell - 1$ times yields
+  \begin{equation}\label{eq:l-fold-diff}
+    \left|\E_{P \in W} w(P) B(P) e(\phi_W(P))\right|^{2^\ell}
+    \le \E_{h_1,\dots,h_\ell \in H}
+        \left|\E_{P \in W} \Bigl(\prod_{\omega \in \{0,1\}^\ell} B(P + \omega \cdot h)\Bigr)\,
+        e\bigl(\Delta_{h_1}\cdots\Delta_{h_\ell}\phi_W(P)\bigr)\right|.
+  \end{equation}
+\end{itemize}
+By Lemma~\ref{lem:nonclass-diff}, for every $(h_1,\dots,h_\ell) \in H^\ell$, the differenced phase $e(\Delta_{h_1}\cdots\Delta_{h_\ell}\phi_W(P))$ is a constant phase times a genuine $\Ft$-additive character on $W$! Now estimate the inner average in~\eqref{eq:l-fold-diff}:
+\begin{enumerate}[label=(\roman*)]
+  \item At $\pi_1$, the $2^\ell$ subset sums $\omega \cdot h \bmod \pi_1$ are pairwise distinct unless $\epsilon \cdot h \equiv 0 \pmod{\pi_1}$ for some nonzero $\epsilon \in \{0,1\}^\ell$. Since the image of $H$ modulo $\pi_1$ has $\Fq$-dimension $\min(b_1, d' - b_0)$, the collision probability is at most $(2^\ell - 1) q^{-\min(b_1, d' - b_0)} \ll_s q^{-D_1}$.
+  \item For every non-colliding tuple $(h_1,\dots,h_\ell)$, the product $\prod_\omega B(P + \omega \cdot h)$ retains $2^\ell$ distinct simple poles with nonzero residues at $\pi_1$. Let $V_{\mathrm{rem}}$ be the product of all simple monic prime factors of $V$ different from $\pi_0$, and factor $V_{\mathrm{rem}} = V_{\mathrm{act}} V_{\mathrm{inact}}$ into active primes (at least one surviving simple pole with nonzero residue; degree $g := \deg V_{\mathrm{act}} \in [D_1, m - b_0]$) and inactive primes (where all poles cancel or have zero numerator). First Fourier-expand every inactive prime's squarefreeness puncture indicator (excluding at most $2^\ell$ residues modulo $\pi$, hence $\ell^1$-norm $\le 1 + 2^\ell$), yielding a sum of additive characters $\eta$ of $\Fq[x]/(V_{\mathrm{inact}})$ with $\sum_\eta |c(\eta)| \le (1 + 2^\ell)^{\omega(V_{\mathrm{inact}})}$.
+  \item For each Fourier term $\eta$, combine it with the residual additive phase character $\chi_{\mathrm{res}}(P) := e\bigl(\Delta_{h_1}\cdots\Delta_{h_\ell}\phi_W(P) - \Delta_{h_1}\cdots\Delta_{h_\ell}\phi_W(P_0')\bigr)$ to form a single genuine additive character $\Xi_\eta(P) := \eta(P \bmod V_{\mathrm{inact}})\,\chi_{\mathrm{res}}(P)$ on the translation space $W_0$ of $W$. If $\Xi_\eta$ is nontrivial on $\ker\bigl(W_0 \to \Fq[x]/(V_{\mathrm{act}})\bigr)$, the inner sum over $P \in W$ vanishes identically (since the active factor depends only on $P \bmod V_{\mathrm{act}}$). Otherwise $\Xi_\eta$ descends to the affine image of $W$ in $\Fq[x]/(V_{\mathrm{act}})$ and extends to an additive character of the full CRT ring $\Fq[x]/(V_{\mathrm{act}})$. Completing the affine image of $W$ modulo $V_{\mathrm{act}}$ (introducing the factor $q^{-\min(g, d')}$) and applying the one-variable Artin--Schreier Weil bound at every active prime $\pi \mid V_{\mathrm{act}}$ (accounting for at most $2^\ell$ canceled/numerator-zero punctures at cost $\le 2^\ell$, giving at most $(3\cdot 2^\ell + 1)|\pi|^{1/2}$ per active prime) yields
+  \[
+    \left|\E_{P \in W} \Bigl(\prod_{\omega} B(P + \omega\cdot h)\Bigr) e\bigl(\Delta_{h_1}\cdots\Delta_{h_\ell}\phi_W(P)\bigr)\right|
+    \le C_s^{\omega(V)}\, q^{g/2 - \min(g, d')}
+  \]
+  with $C_s := 3\cdot 2^\ell + 1$.
+\end{enumerate}
+Just as in~\eqref{eq:weil-completion}, $g/2 - \min(g, d') \le -D_1/2 + t_0/50$. Choosing $C_{q,s}$ in $D_1 = C_{q,s}\log(2N)$ sufficiently large ensures that the right-hand side of~\eqref{eq:l-fold-diff} is $O_{q,s}(N^{-2\cdot 2^\ell})$, so after taking the $2^\ell$-th root every good fiber contributes $O_{q,s}(N^{-2})$. Adding the discarded exceptional fiber fraction $O_{q,s}(\log(2N)/N)$ outside the root proves~\eqref{eq:nonclassical}.
+\end{proof}
+
+%======================================================================
+\section{Mixed-Kernel Averaged Chowla, All \texorpdfstring{$8$}{8} Signs, and Unbalanced Type~II}\label{sec:mixed}
+%======================================================================
+
+\begin{lemma}[Normalized Gram operator inequality]\label{lem:gram}
+Let $\mathcal{H}$ be a finite index set of size $J = |\mathcal{H}| \ge 1$, and let $\{u_h\}_{h \in \mathcal{H}}$ be vectors in a finite-dimensional Hilbert space with $\|u_h\|_2 \le 1$ and $\max_{h \ne h'} |\langle u_h, u_{h'} \rangle| \le b$. Then for every vector $w$,
+\begin{equation}\label{eq:gram}
+  \frac{1}{J}\sum_{h \in \mathcal{H}} \bigl|\langle w, u_h \rangle\bigr|^2
+  \le \bigl(J^{-1} + b\bigr)\|w\|_2^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Consider the analysis operator $T w := (\langle w, u_h \rangle)_{h \in \mathcal{H}} \in \C^J$. Then $\|T\|_\op^2 = \|T T^*\|_\op$, where $T T^*$ is the $J \times J$ Gram matrix with entries $G_{h,h'} = \langle u_{h'}, u_h \rangle$. Since $|G_{h,h}| = \|u_h\|_2^2 \le 1$ and $\sum_{h' \ne h} |G_{h,h'}| \le (J - 1)b$, Schur's test / Gershgorin's bound gives $\|G\|_\op \le 1 + (J-1)b \le 1 + Jb$. Dividing $\|T w\|_2^2 \le (1 + Jb)\|w\|_2^2$ by $J$ yields~\eqref{eq:gram}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mixed}]
+\emph{Part \textup{(a)}.} Take $u_h(F) := \mu(F + h)$ with the normalized inner product $\langle f, g \rangle := \E_{F \in \MN} f(F)\overline{g(F)}$, so $\|u_h\|_2 \le 1$ and $\|w\|_2 \le 1$. For any distinct $h, h' \in \mathcal{H}$:
+\begin{itemize}[leftmargin=2em]
+  \item if $\mathcal{H} \subset h_0 + S\{R^2\}$, then $h - h' = S(R - R')^2$ has squarefree kernel dividing $S$ (degree $\le \deg S = o(N)$);
+  \item if $\mathcal{H} \subset h_0 + G_{d_N}$, then $h - h'$ has degree $< d_N$, so its squarefree kernel has degree $< d_N = o(N)$.
+\end{itemize}
+In both cases, Theorem~\ref{thm:chowla-k} (with $k = 2$, $M = 1$) gives $b_N := \max_{h \ne h'} |\langle u_h, u_{h'} \rangle| \ll_q (\deg S + \log(2N))/N$ (resp.\ $(d_N + \log(2N))/N$), which is $o(1)$. Applying Lemma~\ref{lem:gram} with $J \to \infty$ gives $\frac{1}{J}\sum_{h \in \mathcal{H}} |\langle w, u_h \rangle|^2 \le J^{-1} + b_N \to 0$.
+
+\emph{Part \textup{(b)}.} Let $q = 2$ and $\mathcal{H}_N \subset T + \{R^2 : \deg R < b_N\}$ with $|\mathcal{H}_N| \to \infty$ and $2(b_N - 1) < N$. Expanding the exact sign indicator $\frac{1}{8}(\mu(F)^2 + \epsilon_1\mu(F))(\mu(F+1)^2 + \epsilon_2\mu(F+1))(\mu(F+h)^2 + \epsilon_3\mu(F+h))$ yields $8$ terms:
+\begin{itemize}[leftmargin=2em]
+  \item The $4$ terms containing the signed moving factor $\mu(F + h)$ have the form $\langle w, u_h \rangle$ with a fixed $1$-bounded weight $w$ independent of $h$, so their mean absolute value over $h \in \mathcal{H}_N$ vanishes by part~\textup{(a)} and Cauchy--Schwarz (since $|\mathcal{H}_N| \to \infty$).
+  \item In the remaining $4$ terms (containing the unsigned factor $\mu(F+h)^2$), truncate squarefreeness of all three endpoints at prime degree $z$ (discarding at most $3\sum_{\deg\pi > z} |\pi|^{-2} \ll 2^{-z}$ uniformly in $h$). The three truncated signed terms (involving $\mu(F)$, $\mu(F+1)$, or $\mu(F)\mu(F+1)$) restrict to finitely many residue classes modulo $M_z = \prod_{\deg\pi \le z} \pi^2$ and vanish uniformly in $h$ as $N \to \infty$ by Theorem~\ref{thm:chowla-k} (applied with $k = 1$ for the two singleton terms and $k = 2$ with $1 = 1^2$ for the paired term).
+  \item The purely unsigned truncated term evaluates by exact CRT to $\frac{1}{8}\prod_{\deg\pi \le z}(1 - \#\{0, 1, h \bmod \pi^2\}/|\pi|^2)$.
+\end{itemize}
+Letting $N \to \infty$ and then $z \to \infty$ proves part~\textup{(b)}. Since $\#\{0, 1, h \bmod \pi^2\} \le 3 < 4 \le |\pi|^2$ for every prime $\pi \in \Ft[T]$, every local factor is $\ge 1/4$ (and $\ge 1 - 3|\pi|^{-2}$ for all $\pi$), so the Euler product is uniformly bounded below by a positive absolute constant.
+
+\emph{Part \textup{(c)}.} Set $b := \lceil 4\log_q(v + 2) \rceil$. Factor every $Y \in \mathcal{M}_v$ uniquely as $Y = G Z$, where $G$ collects the full prime-power parts at all primes of degree $\le b$ and all repeated primes ($\pi^2 \mid Y$), so $Z$ is squarefree, $\gcd(G, Z) = 1$, and every prime factor of $Z$ has degree $> b$. By prime-power counting, $\E_{Y \in \mathcal{M}_v}[\deg G] = O_q(b + 1)$, so the contribution of $\deg G > v/2$ to the normalized sum is $O_q((b+1)/v) = o_q(1)$ by Markov's inequality.
+
+Group the remaining $Y$ by $G$ ($\deg G \le v/2$, at most $q^{v/2+1}$ groups). Within a fixed group $\mathcal{Y}_G$ of size $m_G$, Cauchy--Schwarz in $X \in \mathcal{M}_u$ gives
+\[
+  \left|\sum_{X \in \mathcal{M}_u} \alpha_X \sum_{Y \in \mathcal{Y}_G} \beta_Y \mu(XY + h)\right|^2
+  \le q^u \sum_{Y_1, Y_2 \in \mathcal{Y}_G} \left|\sum_{X \in \mathcal{M}_u} \mu(XY_1 + h)\mu(XY_2 + h)\right|.
+\]
+The diagonal $Y_1 = Y_2$ contributes at most $q^{2u} m_G$ (since $\mu^2 \le 1$), whose square root summed over all $\le q^{v/2+1}$ groups is at most $q^u \sum_G \sqrt{m_G} \ll_q q^{u + v/4} (\sum_G m_G)^{1/2} \le q^{u + 3v/4} = o_q(q^N)$.
+
+For any distinct $Y_1 = G Z_1$, $Y_2 = G Z_2$ in $\mathcal{Y}_G$, set $c := \gcd(Z_1, Z_2)$, $Q_1 := Z_2 / c$, $Q_2 := Z_1 / c$, and $M_0 := Q_1 Y_1 = Q_2 Y_2$ ($\deg M_0 \le 2v$). Each $Q_i$ is squarefree, coprime to $Y_i$, and has all prime factors of degree $> b$. For each $\pi \mid Q_i$, $\pi \mid (XY_i + h)$ fixes at most one residue of $X \bmod \pi$, so $\gcd(Q_1, XY_1 + h) = \gcd(Q_2, XY_2 + h) = 1$ holds outside a proportion $O(v q^{-b})$ of $X \in \mathcal{M}_u$. On all retained $X$, multiplying the two arguments by $Q_1, Q_2$ changes the product only by the fixed sign $\mu(Q_1)\mu(Q_2)$:
+\[
+  \mu(XY_1 + h)\mu(XY_2 + h)
+  = \mu(Q_1)\mu(Q_2)\,\mu(M_0 X + Q_1 h)\,\mu(M_0 X + Q_2 h).
+\]
+As $X$ runs over $\mathcal{M}_u$, $F' := M_0 X + Q_1 h$ runs over a complete monic progression of degree $N' = u + \deg M_0 \ge N$ modulo $M_0$ ($\deg M_0 \le 2v$), and the nonzero shift difference $(Q_1 + Q_2)h$ has squarefree-kernel degree at most $s(h) + v = o(N)$. Applying Theorem~\ref{thm:chowla-k} (with $k = 2$) bounds every off-diagonal correlation by $O_q(q^u ((s(h) + v + \log(2N))/N + v q^{-b})) = o_q(q^u)$. Summing over all groups completes the proof of part~\textup{(c)}.
+\end{proof}
+
+%======================================================================
+\section{Sharp Obstructions, Lean~4 Formalization, and Verification}\label{sec:obstructions}
+%======================================================================
+
+\subsection{Three sharp obstructions}
+To delineate the exact boundaries of the methods in Sections~\ref{sec:berlekamp}--\ref{sec:mixed}, we record three verified obstructions:
+\begin{enumerate}[label=\textup{(O\arabic*)}]
+  \item \textbf{Failure of unrestricted $BW$-linearity:} In even degree $N = 2L$ with $L = 8$, $V = x$ (i.e.\ $B = T$), and $H = x + x^3$ (shift $T^2 + T^6$), evaluating $E = x^8 + 1 + x W$ at $W \in \{0, x, x^6, x + x^6\}$ preserves both resultants and squarefree flags, yet yields the four paired M\"obius signs $(-1, -1, -1, +1)$ of product $-1$, ruling out linearity on this affine plane.
+  \item \textbf{Large-factor obstruction for fixed mixed-kernel shifts:} For a fixed shift $h$ whose odd part produces a nonzero derivative difference $K$ ($\deg K < m$), the proportion of monic $V$ of degree $m$ for which \emph{both} $V$ and $V + K$ have a prime factor of degree $> c m$ ($c > 1/2$) is at least $2\log(1/c) - 1 - o(1)$ (strictly positive for $c = 0.55$; at $m = 18$ over $\Ft$, exactly $111{,}446$ of $262{,}144$ monic $V$ satisfy this for $K = 1$). Since $\gcd(V, V + K) \mid K$, once $c m > \deg K$ the two large prime factors $\pi \mid V$ and $\pi' \mid (V + K)$ are distinct and simple; moreover, by the residue count in Step~3 of Proposition~\ref{prop:rel-square}, outside a negligible $O(q^{-m/4})$ proportion of $D$, both poles are active. On this positive-density set of fibers $(V, D)$, the single-fiber square-root completion bound $q^{g/2 - d'}$ fails to give a saving because the active conductor satisfies $g \ge \deg\pi + \deg\pi' > 1.1 m > 2 d'$.
+  \item \textbf{Non-uniformity of unnormalized $\Lambda - 1$ for $k \ge 2$:} While $\|\Lambda - 1\|_{U^1(\MN(\Fq))} = |\E_{F \in \MN}(\Lambda(F) - 1)| = 0$ identically, for every $k \ge 2$ the unnormalized centered von Mangoldt function $\Lambda - 1$ does \emph{not} vanish in Gowers $U^k$ norms. Indeed, summing the $q - 1$ nontrivial additive characters $\chi_c(F) = \psi(c F(0))$ ($c \in \Fq^\times$) gives $\sum_{c \in \Fq^\times} \E_{F \in \MN}(\Lambda(F) - 1)\chi_c(F) = q\,\E_{F \in \MN}(\Lambda(F) - 1)\ind_{F(0) = 0} = q^{1 - N} - 1$ (since $T^N$ is the unique prime power in $\MN$ with $F(0) = 0$ for $N \ge 2$), so at least one nontrivial Fourier coefficient has magnitude $\ge (1 - q^{1 - N})/(q - 1)$, giving $\liminf_{N \to \infty} \|\Lambda - 1\|_{U^k(\MN(\Fq))} \ge (q - 1)^{-1} > 0$ (at least $1$ over $\Ft[T]$). Thus $W$-trick normalization is indispensable for $\Lambda$.
+\end{enumerate}
+
+\subsection*{Machine-checked Lean~4 formalization and Python verification suite}
+To separate unconditionally machine-verified algebraic/combinatorial theorems from the analytic arguments in this draft, the accompanying repository provides two independent zero-dependency verification layers:
+\begin{enumerate}[label=\textup{(\Roman*)}]
+  \item \textbf{Zero-\texttt{sorry} Lean~4 library (\texttt{lean/GowersMobius}, Lean~4.36.0, 22 theorems, no external dependencies):} universally quantified theorems and exact certificates checked by the Lean~4 kernel (\texttt{lake build} and \texttt{lake env lean AxiomCheck.lean}, using only standard Lean axioms), covering:
+  \begin{itemize}[leftmargin=1.8em]
+    \item \texttt{Algebra.lean}: self-contained \texttt{AbGroup}, \texttt{CRing}, \texttt{ExpTwo}, finite \texttt{listSum}, exact integer Cauchy--Schwarz, and discrete Jensen inequalities;
+    \item \texttt{GowersSubgroup.lean}: the exact Subgroup Domination Inequality~\eqref{eq:subgroup-dom} for ALL finite abelian groups $G$, ALL subgroups $H \le G$, and ALL orders $k \ge 0$ (Lemma~\ref{lem:subgroup-dom}), plus the $N = 4, k = 3$ exact subgroup-domination rational chain $\frac{155}{8192} < \frac{87}{2048} < \frac{53}{512} < \frac{9}{32}$;
+    \item \texttt{NonclassicalPhase.lean}: Lemma~\ref{lem:nonclass-diff} for ALL exponent-$2$ abelian groups $V$, ALL degrees $s \ge 1$, and ALL abelian-group codomains $A$ (showing that $\Delta_{h_1}\cdots\Delta_{h_\ell}\phi$ is affine additive with $2$-torsion linear part), plus exact degree-$2$ certification of the quarter-valued phase;
+    \item \texttt{Char2Algebra.lean}: characteristic-$2$ Frobenius additivity $(a+b)^2 = a^2 + b^2$, the exact even/odd splitting $G(T) = E(T^2) + T V(T^2)$ and derivative identity $G'(T) = V(T^2)$, additive subgroup structure of squares $H_b$, the characteristic-$2$ congruence $(R + \pi W)^2 = R^2 + \pi^2 W^2$ behind Corollary~\ref{cor:sign-patterns}, and exact $k$-point common-kernel gcd reduction~\eqref{eq:gcd-red} (Lemma~\ref{lem:gcd-red});
+    \item \texttt{SignPatternsAndGram.lean}: exact $2^k$ sign-pattern Walsh inversion~\eqref{eq:sign-walsh} (Corollary~\ref{cor:sign-patterns}), the universal Gram/Schur operator bound~\eqref{eq:gram} (Lemma~\ref{lem:gram}), and the $BW$-linearity obstruction sign product.
+  \end{itemize}
+  \item \textbf{Standalone Python~3 verification suite (\texttt{verify\_paper\_A.py}, standard library only):} verifies:
+  \begin{enumerate}[label=(\arabic*)]
+    \item Proposition~\ref{prop:berlekamp} (odd-degree~\eqref{eq:berl-odd}, even-degree~\eqref{eq:berl-even}, and simple-root collapse~\eqref{eq:simple-root}) against direct factorization on all squarefree monics over $\Ft[T]$ in degrees $3 \le N \le 11$;
+    \item Lemma~\ref{lem:gcd-red} and exact $k=3, 4$ sign-pattern counts at $N = 12$ over $\Ft[T]$;
+    \item Exact $N = 4, k = 3$ subgroup-domination rational chain ($155/8192 \le 87/2048 \le 53/512 \le 9/32$);
+    \item Exact binary polynomial-phase sums for Rudin--Shapiro, stride-$2$ quadratic, and nonclassical $i^{\sum b_i}$ in degrees $N = 8, 10, 12, 14$;
+    \item Normalized Gram operator bound~\eqref{eq:gram} and all $8$ sign patterns on mixed triples $(0, 1, T + R^2)$ over $\Ft[T]$;
+    \item The $L = 8, B = T$ $BW$-linearity counterexample (four signs $-1,-1,-1,+1$) and $\Lambda - 1$ $U^2$ lower bound $\ge 1$.
+  \end{enumerate}
+\end{enumerate}
+
+\subsection*{AI-assistance and authorship disclosure}
+This manuscript is shared openly as an AI-assisted mathematical research draft. The research direction, problem selection, iterative steering, and verification pipeline were orchestrated by the repository maintainer (\texttt{l-tinuviel}, outside professional academic mathematics), while the mathematical proof derivations, adversarial referee auditing, LaTeX drafting, and Lean~4 / Python verification code were generated with large-language-model agents. Every theorem in \texttt{lean/GowersMobius} is unconditionally machine-verified by the Lean~4 kernel with zero \texttt{sorry} and zero custom axioms; the surrounding analytic number theory arguments (Berlekamp discriminant lifting, sieve exceptional-fiber estimates, Artin--Schreier Weil completion, and asymptotic transfers) have undergone automated adversarial referee auditing but have \emph{not} yet been line-by-line verified by a human specialist. Independent review, critique, and further Lean~4 formalization by number theorists are warmly welcomed.
+
+%======================================================================
+\begin{thebibliography}{99}
+%======================================================================
+
+\bibitem{BL18}
+P.-Y.~Bienvenu and T.~H.~L\^e,
+\emph{Linear and quadratic uniformity of the M\"obius function over $\mathbb{F}_q[t]$},
+Mathematika \textbf{65} (2019), no.~3, 505--529; arXiv:1711.05358.
+
+\bibitem{Car15}
+D.~Carmon,
+\emph{The autocorrelation of the M\"obius function and Chowla's conjecture for the rational function field in characteristic $2$},
+Philos.\ Trans.\ Roy.\ Soc.\ A \textbf{373} (2015), no.~2040, 20140311; arXiv:1409.3694.
+
+\bibitem{KMT20}
+O.~Klurman, A.~P.~Mangerel, and J.~Ter\"av\"ainen,
+\emph{Correlations of multiplicative functions in function fields},
+preprint (2020), arXiv:2009.13497.
+
+\bibitem{Mei24}
+T.~Meilin,
+\emph{Orthogonality of the M\"obius function to polynomials over $\mathbb{F}_q[t]$ and prime solutions to linear equations},
+preprint (2024), arXiv:2402.02480.
+
+\bibitem{Mer24}
+L.~M\'erai,
+\emph{Rudin--Shapiro function along irreducible polynomials over finite fields},
+preprint (2024), arXiv:2411.19012.
+
+\bibitem{MR25}
+L.~Mili\'cevi\'c and \v{Z}.~Ran\dj elovi\'c,
+\emph{M\"obius function is strongly orthogonal to polynomial phases over $\mathbb{F}_p[t]$},
+preprint (2025), arXiv:2512.17633.
+
+\bibitem{SS22}
+W.~Sawin and M.~Shusterman,
+\emph{On the Chowla and twin primes conjectures over $\mathbb{F}_q[T]$},
+Ann.\ of Math.\ (2) \textbf{196} (2022), no.~2, 457--506; arXiv:1808.04001.
+
+\bibitem{TZ12}
+T.~Tao and T.~Ziegler,
+\emph{The inverse conjecture for the Gowers norm over finite fields in low characteristic},
+Ann.\ Comb.\ \textbf{16} (2012), no.~1, 121--188; arXiv:1101.1469.
+
+\end{thebibliography}
+
+\end{document}

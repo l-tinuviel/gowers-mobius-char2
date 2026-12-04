@@ -1,0 +1,37 @@
+name: Verify Lean 4 & Python Certificates
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lean4-and-python:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4 toolchain
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Build Lean 4 library (zero external dependencies)
+        working-directory: lean
+        run: |
+          lake build
+          lake env lean AxiomCheck.lean
+
+      - name: Verify zero sorry and zero custom axioms
+        working-directory: lean
+        run: |
+          if grep -rnE '\b(sorry|axiom)\b' GowersMobius.lean GowersMobius/; then
+            echo "ERROR: Found sorry or custom axiom!"
+            exit 1
+          fi
+          echo "Verified: zero sorry and zero custom axioms."
+
+      - name: Run Python verification suite
+        run: python3 verify_paper_A.py

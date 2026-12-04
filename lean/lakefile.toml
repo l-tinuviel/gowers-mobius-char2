@@ -1,0 +1,6 @@
+name = "gowers_mobius"
+version = "0.1.0"
+defaultTargets = ["GowersMobius"]
+
+[[lean_lib]]
+name = "GowersMobius"
