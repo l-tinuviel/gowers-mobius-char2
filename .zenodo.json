@@ -1,0 +1,24 @@
+{
+  "upload_type": "software",
+  "title": "All-Order Gowers Uniformity, Nonclassical Polynomial-Phase Disjointness, and k-Point Chowla for the Mobius Function over F_{2^a}[T]: Zero-Sorry Lean 4 Formalization (22 Theorems), AI-Assisted Research Draft, and Verification Suite",
+  "description": "Standalone zero-sorry Lean 4.36.0 formalization (22 universally quantified theorems, zero external dependencies, audited against standard Lean axioms), standalone Python 3 verification suite, and AI-assisted LaTeX/PDF research manuscript on all-order Gowers U^k uniformity, all-degree nonclassical polynomial-phase disjointness, and common-kernel k-point Chowla correlations for the Mobius function over every characteristic-2 finite field F_{2^a}[T] (including F_2[T]). Disclosure: orchestrated by l-tinuviel (independent contributor); proofs, adversarial referee revisions, Lean 4 formalization, Python checks, and manuscript drafting were produced with LLM agents. All 22 Lean 4 theorems are unconditionally machine-verified; the surrounding analytic arguments invite human specialist review.",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "l-tinuviel",
+      "affiliation": "Independent Contributor (Workflow Orchestrator; AI-assisted mathematical draft)"
+    }
+  ],
+  "keywords": [
+    "Mobius function",
+    "finite fields",
+    "characteristic 2",
+    "Gowers uniformity norms",
+    "nonclassical polynomial phases",
+    "Chowla conjecture",
+    "Berlekamp discriminant",
+    "Lean 4",
+    "formal verification",
+    "AI-assisted mathematics"
+  ]
+}
