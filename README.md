@@ -1,6 +1,7 @@
 # All-Order Gowers Uniformity, Nonclassical Polynomial-Phase Disjointness, and $k$-Point Chowla for the Möbius Function over $\mathbb{F}_{2^a}[T]$
 
 [![Verify Lean 4 & Python Certificates](https://github.com/l-tinuviel/gowers-mobius-char2/actions/workflows/verify.yml/badge.svg)](https://github.com/l-tinuviel/gowers-mobius-char2/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24847649.svg)](https://doi.org/10.5281/zenodo.24847649)
 
 **Machine-checked Lean 4 core (22 universal theorems, zero `sorry`, zero external dependencies) + LaTeX research draft + zero-dependency Python 3 verification suite.**
 
